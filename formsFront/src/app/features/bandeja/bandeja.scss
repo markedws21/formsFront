@@ -1,0 +1,80 @@
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  mat-form-field {
+    width: 170px;
+  }
+
+  .rango {
+    width: 250px;
+  }
+}
+
+.contenedor-tabla {
+  position: relative;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--mat-sys-surface);
+}
+
+.progreso {
+  position: absolute;
+  top: 0;
+  z-index: 3;
+}
+
+.marco {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+}
+
+.codigo {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.descripcion {
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cola {
+  display: block;
+  margin-top: 2px;
+}
+
+.prioridad-ALTA {
+  color: var(--mat-sys-error);
+  font-weight: 500;
+}
+
+.fila {
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--mat-sys-surface-container-high);
+    outline: none;
+  }
+}
+
+.vacio {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.error {
+  margin: 12px 16px;
+  color: var(--mat-sys-error);
+}

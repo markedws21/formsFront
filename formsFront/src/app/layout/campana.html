@@ -1,0 +1,38 @@
+<button
+  mat-icon-button
+  aria-label="Notificaciones"
+  [matMenuTriggerFor]="menu"
+  (menuOpened)="alAbrir()"
+>
+  <mat-icon
+    [matBadge]="servicio.noLeidas()"
+    [matBadgeHidden]="servicio.noLeidas() === 0"
+    matBadgeColor="warn"
+    matBadgeSize="small"
+    aria-hidden="false"
+  >notifications</mat-icon>
+</button>
+
+<mat-menu #menu="matMenu" xPosition="before" class="campana-menu">
+  <div class="cabecera" (click)="$event.stopPropagation()">
+    <span>Notificaciones</span>
+    @if (pendientes().length) {
+      <button mat-button (click)="marcarTodas()">Marcar todas como leídas</button>
+    }
+  </div>
+  <mat-divider />
+  @if (cargando()) {
+    <p class="vacio">Cargando…</p>
+  } @else {
+    @for (n of pendientes(); track n.id) {
+      <button mat-menu-item class="item" (click)="abrir(n)">
+        <span class="asunto">{{ n.asunto }}</span>
+        <span class="detalle">{{ n.codigoRequerimiento }} · {{ n.fecha | date: 'short' }}</span>
+      </button>
+    } @empty {
+      <p class="vacio">No tienes notificaciones pendientes.</p>
+    }
+  }
+  <mat-divider />
+  <a mat-menu-item routerLink="/notificaciones">Ver todas</a>
+</mat-menu>

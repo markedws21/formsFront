@@ -1,1 +1,53 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+  @include mat.theme((
+    color: (
+      primary: mat.$azure-palette,
+      tertiary: mat.$blue-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  background: var(--mat-sys-surface-container-lowest);
+  color: var(--mat-sys-on-surface);
+}
+
+.page-title {
+  font: var(--mat-sys-headline-small);
+  margin: 0 0 16px;
+}
+
+/* Colores por estado del RQ (usados por app-estado-chip y las tarjetas de resumen). */
+.estado-PENDIENTE { --estado-fondo: #fff4d6; --estado-texto: #7a5300; }
+.estado-EN_PROCESO { --estado-fondo: #dbeafe; --estado-texto: #1e4fa3; }
+.estado-VALIDACION { --estado-fondo: #ede4ff; --estado-texto: #5b3aa8; }
+.estado-TERMINADO { --estado-fondo: #dcf5e3; --estado-texto: #1f6b3a; }
+.estado-CANCELADO { --estado-fondo: #eceff1; --estado-texto: #546e7a; }
+
+.barra-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.espaciador {
+  flex: 1;
+}
+
+.texto-secundario {
+  color: var(--mat-sys-on-surface-variant);
+}

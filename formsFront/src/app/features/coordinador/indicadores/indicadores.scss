@@ -1,0 +1,176 @@
+// Paleta validada (scripts/validate_palette.js, modo claro): serie 1 azul, serie 2 naranja.
+// El naranja queda bajo 3:1 contra el fondo, por eso cada barra lleva su valor y hay vista de tabla.
+$serie-1: #257de0;
+$serie-2: #f47230;
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  .rango {
+    width: 260px;
+  }
+}
+
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+  background: var(--mat-sys-surface);
+}
+
+.etiqueta {
+  font: var(--mat-sys-label-large);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.valor {
+  font: var(--mat-sys-display-small);
+
+  small {
+    font: var(--mat-sys-title-medium);
+  }
+}
+
+.nota {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 16px;
+}
+
+mat-card-header {
+  align-items: center;
+}
+
+.barras {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.fila {
+  position: relative;
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  outline: none;
+
+  &:hover .tooltip,
+  &:focus-visible .tooltip {
+    display: block;
+  }
+
+  &:hover .pista,
+  &:focus-visible .pista {
+    background: var(--mat-sys-surface-container);
+  }
+}
+
+.nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pista {
+  display: flex;
+  align-items: center;
+  gap: 2px; // separación de 2px entre segmentos
+  height: 24px;
+  border-radius: 4px;
+}
+
+.marca {
+  height: 18px;
+  min-width: 4px;
+
+  // Extremo de datos redondeado; anclado al eje (lado izquierdo recto).
+  &:last-of-type {
+    border-radius: 0 4px 4px 0;
+  }
+}
+
+.valor-barra {
+  font-weight: 500;
+  margin-left: 6px;
+  font: var(--mat-sys-label-large);
+  color: var(--mat-sys-on-surface);
+  white-space: nowrap;
+}
+
+.serie-1 {
+  background: $serie-1;
+}
+
+.serie-2 {
+  background: $serie-2;
+}
+
+.tooltip {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  left: 152px;
+  bottom: calc(100% - 4px);
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--mat-sys-inverse-surface);
+  color: var(--mat-sys-inverse-on-surface);
+  font: var(--mat-sys-body-small);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.leyenda {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+  font: var(--mat-sys-label-medium);
+}
+
+.muestra {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+.tabla-datos {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  th {
+    font: var(--mat-sys-label-large);
+    color: var(--mat-sys-on-surface-variant);
+  }
+}

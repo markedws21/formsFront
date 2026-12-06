@@ -1,0 +1,26 @@
+.contenido {
+  margin-top: 16px;
+}
+
+.tabla {
+  max-width: 720px;
+}
+
+.inactivo {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.acciones {
+  width: 56px;
+  text-align: right;
+}
+
+.vacio {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.nota {
+  font: var(--mat-sys-body-small);
+}

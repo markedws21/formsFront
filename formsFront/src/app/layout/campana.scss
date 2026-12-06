@@ -1,0 +1,31 @@
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px 4px 16px;
+  font: var(--mat-sys-title-small);
+}
+
+.item {
+  height: auto;
+  min-height: 56px;
+  padding-block: 8px;
+}
+
+.asunto,
+.detalle {
+  display: block;
+  white-space: normal;
+}
+
+.detalle {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.vacio {
+  margin: 0;
+  padding: 16px;
+  color: var(--mat-sys-on-surface-variant);
+}

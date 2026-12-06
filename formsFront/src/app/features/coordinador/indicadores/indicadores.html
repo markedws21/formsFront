@@ -1,0 +1,157 @@
+<div class="barra-acciones">
+  <h1 class="page-title">Indicadores</h1>
+</div>
+
+<form class="filtros" [formGroup]="filtros">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="rango">
+    <mat-label>Periodo de registro</mat-label>
+    <mat-date-range-input [rangePicker]="rango">
+      <input matStartDate formControlName="desde" placeholder="Desde" />
+      <input matEndDate formControlName="hasta" placeholder="Hasta" />
+    </mat-date-range-input>
+    <mat-datepicker-toggle matIconSuffix [for]="rango" />
+    <mat-date-range-picker #rango />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>País</mat-label>
+    <mat-select formControlName="paisId">
+      <mat-option [value]="null">Todos</mat-option>
+      @for (p of paises(); track p.id) {
+        <mat-option [value]="p.id">{{ p.nombre }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <button mat-button type="button" (click)="limpiar()">Limpiar</button>
+</form>
+
+@if (cargando()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+} @else if (datos(); as d) {
+  <section class="tarjetas" aria-label="Resumen">
+    <div class="tarjeta">
+      <span class="etiqueta">Total de requerimientos</span>
+      <span class="valor">{{ d.totalRequerimientos }}</span>
+    </div>
+    <div class="tarjeta">
+      <span class="etiqueta">Pendientes de atención</span>
+      <span class="valor">{{ pendientes() }}</span>
+    </div>
+    <div class="tarjeta">
+      <span class="etiqueta">En curso</span>
+      <span class="valor">{{ enCurso() }}</span>
+      <span class="nota">En proceso + validación</span>
+    </div>
+    <div class="tarjeta">
+      <span class="etiqueta">Tiempo promedio de atención</span>
+      @if (d.tiempoPromedioAtencionDias !== null) {
+        <span class="valor">{{ d.tiempoPromedioAtencionDias | number: '1.0-1' }} <small>días</small></span>
+      } @else {
+        <span class="valor">—</span>
+        <span class="nota">Aún no hay requerimientos terminados</span>
+      }
+    </div>
+  </section>
+
+  <div class="graficos">
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Requerimientos por estado</mat-card-title>
+        <span class="espaciador"></span>
+        <mat-button-toggle-group hideSingleSelectionIndicator [value]="vistaEstados()" (change)="vistaEstados.set($event.value)" aria-label="Vista">
+          <mat-button-toggle value="grafico" aria-label="Gráfico"><mat-icon>bar_chart</mat-icon></mat-button-toggle>
+          <mat-button-toggle value="tabla" aria-label="Tabla"><mat-icon>table_rows</mat-icon></mat-button-toggle>
+        </mat-button-toggle-group>
+      </mat-card-header>
+      <mat-card-content>
+        @if (vistaEstados() === 'grafico') {
+          <ul class="barras" role="list">
+            @for (b of barrasEstado(); track b.estado) {
+              <li class="fila" tabindex="0" [attr.aria-label]="b.nombre + ': ' + b.cantidad + ' (' + b.porcentaje + '%)'">
+                <span class="nombre">{{ b.nombre }}</span>
+                <span class="pista">
+                  @if (b.cantidad > 0) {
+                    <span class="marca serie-1" [style.width.%]="b.ancho"></span>
+                  }
+                  <b class="valor-barra">{{ b.cantidad }}</b>
+                </span>
+                <span class="tooltip" role="tooltip">
+                  <strong>{{ b.nombre }}</strong><br />
+                  {{ b.cantidad }} RQ · {{ b.porcentaje }}% del total
+                </span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <table class="tabla-datos">
+            <thead><tr><th>Estado</th><th>Cantidad</th><th>% del total</th></tr></thead>
+            <tbody>
+              @for (b of barrasEstado(); track b.estado) {
+                <tr><td>{{ b.nombre }}</td><td>{{ b.cantidad }}</td><td>{{ b.porcentaje }}%</td></tr>
+              }
+            </tbody>
+          </table>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Carga por desarrollador</mat-card-title>
+        <span class="espaciador"></span>
+        <mat-button-toggle-group hideSingleSelectionIndicator [value]="vistaCarga()" (change)="vistaCarga.set($event.value)" aria-label="Vista">
+          <mat-button-toggle value="grafico" aria-label="Gráfico"><mat-icon>bar_chart</mat-icon></mat-button-toggle>
+          <mat-button-toggle value="tabla" aria-label="Tabla"><mat-icon>table_rows</mat-icon></mat-button-toggle>
+        </mat-button-toggle-group>
+      </mat-card-header>
+      <mat-card-content>
+        @if (!barrasCarga().length) {
+          <p class="texto-secundario">Ningún desarrollador tiene requerimientos asignados en este periodo.</p>
+        } @else if (vistaCarga() === 'grafico') {
+          <div class="leyenda" aria-hidden="true">
+            <span><i class="muestra serie-1"></i> Activos</span>
+            <span><i class="muestra serie-2"></i> Cerrados</span>
+          </div>
+          <ul class="barras" role="list">
+            @for (b of barrasCarga(); track b.id) {
+              <li class="fila" tabindex="0"
+                  [attr.aria-label]="b.nombre + ': ' + b.activos + ' activos, ' + b.cerrados + ' cerrados, ' + b.total + ' en total'">
+                <span class="nombre">{{ b.nombre }}</span>
+                <span class="pista apilada">
+                  @if (b.activos > 0) {
+                    <span class="marca serie-1" [style.width.%]="b.anchoActivos"></span>
+                  }
+                  @if (b.cerrados > 0) {
+                    <span class="marca serie-2" [style.width.%]="b.anchoCerrados"></span>
+                  }
+                  <b class="valor-barra">{{ b.activos }} / {{ b.total }}</b>
+                </span>
+                <span class="tooltip" role="tooltip">
+                  <strong>{{ b.nombre }}</strong><br />
+                  <i class="muestra serie-1"></i> {{ b.activos }} activos<br />
+                  <i class="muestra serie-2"></i> {{ b.cerrados }} cerrados<br />
+                  {{ b.total }} asignados en total
+                </span>
+              </li>
+            }
+          </ul>
+          <p class="nota">Activos = en proceso o validación. Valor mostrado: activos / total.</p>
+        } @else {
+          <table class="tabla-datos">
+            <thead><tr><th>Desarrollador</th><th>Activos</th><th>Cerrados</th><th>Total</th></tr></thead>
+            <tbody>
+              @for (b of barrasCarga(); track b.id) {
+                <tr><td>{{ b.nombre }}</td><td>{{ b.activos }}</td><td>{{ b.cerrados }}</td><td>{{ b.total }}</td></tr>
+              }
+            </tbody>
+          </table>
+        }
+      </mat-card-content>
+    </mat-card>
+  </div>
+}

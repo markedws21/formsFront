@@ -1,0 +1,35 @@
+.marco {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+}
+
+.codigo {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.descripcion {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fila {
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--mat-sys-surface-container-high);
+    outline: none;
+  }
+}
+
+.vacio {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}

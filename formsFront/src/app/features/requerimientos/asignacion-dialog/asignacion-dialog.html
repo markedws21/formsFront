@@ -1,0 +1,83 @@
+<h2 mat-dialog-title>{{ rq.responsable ? 'Replanificar' : 'Asignar' }} {{ rq.codigo }}</h2>
+
+<mat-dialog-content>
+  <form id="form-asignacion" class="cuadricula" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <mat-form-field appearance="outline" class="completo">
+      <mat-label>Responsable</mat-label>
+      <mat-select formControlName="responsableId">
+        @for (d of desarrolladores() ?? []; track d.id) {
+          <mat-option [value]="d.id" [disabled]="!d.activo">
+            {{ d.nombreCompleto }}{{ d.activo ? '' : ' (desactivado)' }}
+          </mat-option>
+        } @empty {
+          <mat-option disabled>{{ desarrolladores() ? 'No hay desarrolladores' : 'Cargando…' }}</mat-option>
+        }
+      </mat-select>
+      <mat-error>Selecciona el responsable.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Prioridad</mat-label>
+      <mat-select formControlName="prioridad">
+        @for (p of prioridades; track p) {
+          <mat-option [value]="p">{{ nombrePrioridad[p] }}</mat-option>
+        }
+      </mat-select>
+      <mat-error>Selecciona la prioridad.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Días de desarrollo</mat-label>
+      <input matInput type="number" min="1" formControlName="diasDesarrollo" />
+      <mat-error>Ingresa al menos 1 día.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha de inicio</mat-label>
+      <input matInput [matDatepicker]="pickerInicio" formControlName="fechaInicio" />
+      <mat-datepicker-toggle matIconSuffix [for]="pickerInicio" />
+      <mat-datepicker #pickerInicio />
+      <mat-error>Ingresa la fecha de inicio.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha de fin</mat-label>
+      <input matInput [matDatepicker]="pickerFin" formControlName="fechaFin" [min]="form.controls.fechaInicio.value" />
+      <mat-datepicker-toggle matIconSuffix [for]="pickerFin" />
+      <mat-datepicker #pickerFin />
+      <mat-error>Ingresa la fecha de fin.</mat-error>
+    </mat-form-field>
+
+    @if (form.hasError('rangoFechas')) {
+      <p class="error completo" role="alert">La fecha de fin no puede ser anterior a la de inicio.</p>
+    }
+
+    <mat-form-field appearance="outline" class="completo">
+      <mat-label>Estado</mat-label>
+      <mat-select formControlName="estado">
+        <mat-option [value]="null">Mantener ({{ nombreEstado[rq.estado] }})</mat-option>
+        @for (e of estadosSiguientes; track e) {
+          <mat-option [value]="e">{{ nombreEstado[e] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="completo">
+      <mat-label>Observación (opcional)</mat-label>
+      <textarea matInput rows="3" formControlName="observacion" [maxlength]="maxObservacion"></textarea>
+      <mat-hint align="end">{{ form.controls.observacion.value.length }} / {{ maxObservacion }}</mat-hint>
+    </mat-form-field>
+  </form>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+</mat-dialog-content>
+
+@if (guardando()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close [disabled]="guardando()">Cancelar</button>
+  <button mat-flat-button type="submit" form="form-asignacion" [disabled]="guardando()">Guardar</button>
+</mat-dialog-actions>

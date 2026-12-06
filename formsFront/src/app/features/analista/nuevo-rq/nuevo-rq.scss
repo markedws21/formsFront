@@ -1,0 +1,30 @@
+form {
+  max-width: 960px;
+}
+
+.cuadricula {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 4px 16px;
+  padding-top: 16px;
+}
+
+.campo-completo {
+  grid-column: 1 / -1;
+  margin-bottom: 16px;
+}
+
+.etiqueta {
+  display: block;
+  margin-bottom: 8px;
+  font: var(--mat-sys-label-large);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.error {
+  margin: 8px 16px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}

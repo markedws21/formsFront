@@ -1,0 +1,57 @@
+<h2 mat-dialog-title>{{ esNuevo ? 'Nuevo usuario' : 'Editar usuario' }}</h2>
+<mat-dialog-content>
+  <form id="form-usuario" class="cuadricula" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <mat-form-field appearance="outline">
+      <mat-label>Nombres</mat-label>
+      <input matInput formControlName="nombres" maxlength="100" />
+      <mat-error>Ingresa los nombres.</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Apellidos</mat-label>
+      <input matInput formControlName="apellidos" maxlength="100" />
+      <mat-error>Ingresa los apellidos.</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="completo">
+      <mat-label>Correo electrónico</mat-label>
+      <input matInput type="email" formControlName="email" maxlength="150" autocomplete="off" />
+      @if (form.controls.email.hasError('email')) {
+        <mat-error>El correo no es válido.</mat-error>
+      } @else {
+        <mat-error>Ingresa el correo.</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Rol</mat-label>
+      <mat-select formControlName="rol">
+        @for (r of roles; track r) {
+          <mat-option [value]="r">{{ nombreRol[r] }}</mat-option>
+        }
+      </mat-select>
+      <mat-error>Selecciona el rol.</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ esNuevo ? 'Contraseña' : 'Nueva contraseña' }}</mat-label>
+      <input matInput [type]="verPassword() ? 'text' : 'password'" formControlName="password" autocomplete="new-password" />
+      <button mat-icon-button matSuffix type="button"
+              [attr.aria-label]="verPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              (click)="verPassword.set(!verPassword())">
+        <mat-icon>{{ verPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+      </button>
+      @if (!esNuevo) {
+        <mat-hint>Déjala vacía para no cambiarla.</mat-hint>
+      }
+      @if (form.controls.password.hasError('required')) {
+        <mat-error>Ingresa una contraseña.</mat-error>
+      } @else {
+        <mat-error>Debe tener entre 8 y 72 caracteres.</mat-error>
+      }
+    </mat-form-field>
+  </form>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close [disabled]="guardando()">Cancelar</button>
+  <button mat-flat-button type="submit" form="form-usuario" [disabled]="guardando()">Guardar</button>
+</mat-dialog-actions>

@@ -1,0 +1,55 @@
+.contenedor {
+  height: 100vh;
+}
+
+.sidenav {
+  width: 240px;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 64px;
+  padding: 0 16px;
+  font: var(--mat-sys-title-large);
+  color: var(--mat-sys-primary);
+}
+
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  gap: 4px;
+  background: var(--mat-sys-surface-container);
+}
+
+.espacio {
+  flex: 1;
+}
+
+.perfil {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 16px 12px;
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+
+  strong {
+    font: var(--mat-sys-title-small);
+    color: var(--mat-sys-on-surface);
+  }
+}
+
+.contenido {
+  padding: 24px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+@media (max-width: 599px) {
+  .contenido {
+    padding: 16px;
+  }
+}

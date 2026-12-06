@@ -1,0 +1,58 @@
+<div class="barra-acciones">
+  <h1 class="page-title">Catálogos</h1>
+</div>
+
+<mat-tab-group [selectedIndex]="indice()" (selectedIndexChange)="cambiarPestana($event)" mat-stretch-tabs="false">
+  @for (c of catalogos; track c.tipo) {
+    <mat-tab [label]="c.nombre" />
+  }
+</mat-tab-group>
+
+<div class="barra-acciones contenido">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Buscar</mat-label>
+    <input matInput [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)" />
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+  <span class="espaciador"></span>
+  <button mat-flat-button (click)="abrir()"><mat-icon>add</mat-icon> Agregar {{ actual().singular }}</button>
+</div>
+
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+} @else if (!items()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else {
+  <table mat-table [dataSource]="filtrados()" class="tabla">
+    <ng-container matColumnDef="nombre">
+      <th mat-header-cell *matHeaderCellDef>Nombre</th>
+      <td mat-cell *matCellDef="let item" [class.inactivo]="!item.activo">{{ item.nombre }}</td>
+    </ng-container>
+    <ng-container matColumnDef="activo">
+      <th mat-header-cell *matHeaderCellDef>Estado</th>
+      <td mat-cell *matCellDef="let item">
+        <mat-slide-toggle
+          [checked]="item.activo"
+          [disabled]="actualizando() === item.id"
+          (change)="alternar(item, $event.checked)"
+        >{{ item.activo ? 'Activo' : 'Inactivo' }}</mat-slide-toggle>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="acciones">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let item" class="acciones">
+        <button mat-icon-button [attr.aria-label]="'Editar ' + item.nombre" (click)="abrir(item)">
+          <mat-icon>edit</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+    <tr mat-row *matRowDef="let item; columns: columnas"></tr>
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell vacio" [attr.colspan]="columnas.length">
+        {{ busqueda() ? 'No hay coincidencias.' : 'Este catálogo está vacío.' }}
+      </td>
+    </tr>
+  </table>
+  <p class="texto-secundario nota">Los elementos inactivos no aparecen en el formulario de registro, pero se conservan en los RQ existentes.</p>
+}

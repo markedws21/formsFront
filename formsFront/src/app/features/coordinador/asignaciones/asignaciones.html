@@ -1,0 +1,116 @@
+<div class="barra-acciones">
+  <h1 class="page-title">Asignaciones</h1>
+  <span class="espaciador"></span>
+  <mat-button-toggle-group [value]="vista()" (change)="cambiarVista($event.value)" aria-label="Estado">
+    @for (v of vistas; track v) {
+      <mat-button-toggle [value]="v">{{ nombreEstado[v] }}</mat-button-toggle>
+    }
+  </mat-button-toggle-group>
+</div>
+
+<div class="columnas">
+  <mat-card appearance="outlined" class="cola">
+    <mat-card-header>
+      <mat-card-title>{{ nombreEstado[vista()] }} ({{ total() }})</mat-card-title>
+      <mat-card-subtitle>Ordenados por fecha de registro, del más antiguo al más reciente</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
+      } @else if (!requerimientos()) {
+        <mat-progress-bar mode="indeterminate" />
+      } @else {
+        <div class="marco">
+          <table mat-table [dataSource]="requerimientos()!">
+            <ng-container matColumnDef="cola">
+              <th mat-header-cell *matHeaderCellDef>#</th>
+              <td mat-cell *matCellDef="let rq; let i = index">{{ rq.posicionCola ?? i + 1 }}</td>
+            </ng-container>
+            <ng-container matColumnDef="codigo">
+              <th mat-header-cell *matHeaderCellDef>Código</th>
+              <td mat-cell *matCellDef="let rq"><a [routerLink]="['/requerimientos', rq.id]">{{ rq.codigo }}</a></td>
+            </ng-container>
+            <ng-container matColumnDef="tipo">
+              <th mat-header-cell *matHeaderCellDef>Tipo</th>
+              <td mat-cell *matCellDef="let rq">{{ tipoDe(rq) }} · {{ rq.plataforma }}</td>
+            </ng-container>
+            <ng-container matColumnDef="descripcion">
+              <th mat-header-cell *matHeaderCellDef>Descripción</th>
+              <td mat-cell *matCellDef="let rq" class="descripcion" [title]="rq.descripcion">{{ rq.descripcion }}</td>
+            </ng-container>
+            <ng-container matColumnDef="estado">
+              <th mat-header-cell *matHeaderCellDef>Estado</th>
+              <td mat-cell *matCellDef="let rq"><app-estado-chip [estado]="rq.estado" /></td>
+            </ng-container>
+            <ng-container matColumnDef="prioridad">
+              <th mat-header-cell *matHeaderCellDef>Prioridad</th>
+              <td mat-cell *matCellDef="let rq">{{ prioridadDe(rq) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="responsable">
+              <th mat-header-cell *matHeaderCellDef>Responsable</th>
+              <td mat-cell *matCellDef="let rq">
+                @if (rq.responsable) {
+                  {{ rq.responsable.nombre }}
+                } @else {
+                  <span class="sin-asignar">Sin asignar</span>
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="fechas">
+              <th mat-header-cell *matHeaderCellDef>Plan</th>
+              <td mat-cell *matCellDef="let rq" class="fechas">
+                @if (rq.fechaInicio) {
+                  {{ rq.fechaInicio | date: 'dd/MM' }} – {{ rq.fechaFin | date: 'dd/MM' }}
+                  <small class="texto-secundario">({{ rq.diasDesarrollo }} d)</small>
+                } @else {
+                  <span class="texto-secundario">—</span>
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="acciones">
+              <th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let rq">
+                <button mat-stroked-button (click)="asignar(rq)">
+                  {{ rq.responsable ? 'Replanificar' : 'Asignar' }}
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+            <tr mat-row *matRowDef="let rq; columns: columnas"></tr>
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell vacio" [attr.colspan]="columnas.length">No hay requerimientos en este estado.</td>
+            </tr>
+          </table>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Carga por desarrollador</mat-card-title>
+      <mat-card-subtitle>RQ activos; los de menor carga aparecen primero</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @if (!carga()) {
+        <mat-progress-bar mode="indeterminate" />
+      } @else {
+        <ul class="carga">
+          @for (c of carga(); track c.desarrollador.id) {
+            <li>
+              <div class="fila-carga">
+                <span>{{ c.desarrollador.nombre }}</span>
+                <strong>{{ c.activos }}</strong>
+              </div>
+              <div class="barra"><div class="relleno" [style.width.%]="porcentaje(c)"></div></div>
+              <small class="texto-secundario">{{ c.total }} asignados en total</small>
+            </li>
+          } @empty {
+            <li class="texto-secundario">Sin datos de carga.</li>
+          }
+        </ul>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -1,0 +1,99 @@
+<h1 class="page-title">Nuevo requerimiento</h1>
+
+@if (errorCarga()) {
+  <p role="alert">
+    {{ errorCarga() }}
+    <button mat-button (click)="cargarCatalogos()">Reintentar</button>
+  </p>
+} @else if (!catalogos()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else {
+  <form [formGroup]="form" (ngSubmit)="registrar()" novalidate>
+    <mat-card appearance="outlined">
+      <mat-card-content class="cuadricula">
+        <div class="campo-completo">
+          <span class="etiqueta">Tipo de solicitud</span>
+          <mat-button-toggle-group formControlName="tipo" aria-label="Tipo de solicitud">
+            @for (t of tipos; track t) {
+              <mat-button-toggle [value]="t">{{ nombreTipo[t] }}</mat-button-toggle>
+            }
+          </mat-button-toggle-group>
+        </div>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Solicitado por</mat-label>
+          <input matInput [value]="auth.usuario()?.nombreCompleto ?? ''" disabled />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Email</mat-label>
+          <input matInput [value]="auth.usuario()?.email ?? ''" disabled />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Plataforma</mat-label>
+          <mat-select formControlName="plataforma">
+            @for (p of plataformas; track p) {
+              <mat-option [value]="p">{{ p }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>Selecciona la plataforma.</mat-error>
+        </mat-form-field>
+
+        @for (campo of campos; track campo.control) {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ campo.etiqueta }}</mat-label>
+            <mat-select [formControlName]="campo.control">
+              @for (op of catalogos()![campo.catalogo]; track op.id) {
+                <mat-option [value]="op.id">{{ op.nombre }}</mat-option>
+              } @empty {
+                <mat-option disabled>No hay opciones activas</mat-option>
+              }
+            </mat-select>
+            <mat-error>Selecciona {{ campo.etiqueta.toLowerCase() }}.</mat-error>
+          </mat-form-field>
+        }
+
+        <mat-form-field appearance="outline" class="campo-completo">
+          <mat-label>Descripción</mat-label>
+          <textarea
+            matInput
+            formControlName="descripcion"
+            rows="6"
+            [maxlength]="maxDescripcion"
+            placeholder="Describe el requerimiento o la incidencia con el mayor detalle posible."
+          ></textarea>
+          <mat-hint align="end">{{ form.controls.descripcion.value.length }} / {{ maxDescripcion }}</mat-hint>
+          @if (form.controls.descripcion.hasError('maxlength')) {
+            <mat-error>Máximo {{ maxDescripcion }} caracteres.</mat-error>
+          } @else {
+            <mat-error>Ingresa la descripción.</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="campo-completo">
+          <span class="etiqueta">Adjuntos (opcional)</span>
+          <app-selector-archivos [(archivos)]="archivos" [deshabilitado]="enviando()" />
+        </div>
+
+        <mat-checkbox formControlName="copiaCorreo" class="campo-completo">
+          Enviarme una copia de la solicitud por correo
+        </mat-checkbox>
+      </mat-card-content>
+
+      @if (enviando()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      @if (errorEnvio()) {
+        <p class="error" role="alert">{{ errorEnvio() }}</p>
+      }
+
+      <mat-card-actions align="end">
+        <a mat-button routerLink="/mis-rq">Cancelar</a>
+        <button mat-flat-button type="submit" [disabled]="enviando()">
+          <mat-icon>send</mat-icon> Registrar
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </form>
+}

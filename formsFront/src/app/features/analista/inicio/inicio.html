@@ -1,0 +1,32 @@
+<div class="barra-acciones">
+  <h1 class="page-title">Hola, {{ auth.usuario()?.nombres }}</h1>
+  <span class="espaciador"></span>
+  <a mat-flat-button routerLink="/requerimientos/nuevo">
+    <mat-icon>add</mat-icon> Nuevo RQ
+  </a>
+</div>
+
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+} @else if (!datos()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else {
+  <app-resumen-estados [resumen]="datos()!.resumen" [estados]="estados" (elegir)="verEstado($event)" />
+
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Mis últimos requerimientos</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <app-tabla-rq
+        [requerimientos]="recientes()"
+        [mostrarCola]="true"
+        [paginar]="false"
+        mensajeVacio="Aún no has registrado requerimientos."
+      />
+    </mat-card-content>
+    <mat-card-actions align="end">
+      <a mat-button routerLink="/mis-rq">Ver mis RQ en curso</a>
+    </mat-card-actions>
+  </mat-card>
+}

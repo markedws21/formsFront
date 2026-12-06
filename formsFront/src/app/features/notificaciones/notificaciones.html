@@ -1,0 +1,47 @@
+<div class="barra-acciones">
+  <h1 class="page-title">Notificaciones</h1>
+  <span class="espaciador"></span>
+  <mat-button-toggle-group [value]="soloNoLeidas()" (change)="soloNoLeidas.set($event.value)" aria-label="Filtro">
+    <mat-button-toggle [value]="false">Todas</mat-button-toggle>
+    <mat-button-toggle [value]="true">No leídas</mat-button-toggle>
+  </mat-button-toggle-group>
+  <button mat-button [disabled]="!hayNoLeidas()" (click)="marcarTodas()">
+    <mat-icon>done_all</mat-icon> Marcar todas como leídas
+  </button>
+</div>
+
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+} @else if (!todas()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else {
+  <ul class="lista">
+    @for (n of visibles(); track n.id) {
+      <li [class.no-leida]="!n.leida">
+        <button type="button" class="contenido" (click)="abrir(n)">
+          <mat-icon class="icono">{{ n.leida ? 'drafts' : 'mark_email_unread' }}</mat-icon>
+          <span class="texto">
+            <span class="asunto">{{ n.asunto }}</span>
+            <span class="mensaje">{{ n.mensaje }}</span>
+            <span class="meta">
+              @if (n.codigoRequerimiento) {
+                {{ n.codigoRequerimiento }} ·
+              }
+              {{ n.fecha | date: 'dd/MM/yyyy HH:mm' }}
+              @if (!n.leida) {
+                · <strong>No leída</strong>
+              }
+            </span>
+          </span>
+        </button>
+        @if (!n.leida) {
+          <button mat-icon-button aria-label="Marcar como leída" (click)="marcar(n)">
+            <mat-icon>check</mat-icon>
+          </button>
+        }
+      </li>
+    } @empty {
+      <li class="vacio">{{ soloNoLeidas() ? 'No tienes notificaciones sin leer.' : 'No tienes notificaciones.' }}</li>
+    }
+  </ul>
+}

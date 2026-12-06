@@ -1,0 +1,24 @@
+.cuadricula {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 16px;
+  padding-top: 8px;
+}
+
+.completo {
+  grid-column: 1 / -1;
+}
+
+.error {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+@media (max-width: 599px) {
+  .cuadricula {
+    grid-template-columns: 1fr;
+  }
+}

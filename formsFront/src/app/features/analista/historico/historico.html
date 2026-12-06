@@ -1,0 +1,60 @@
+<div class="barra-acciones">
+  <h1 class="page-title">Histórico de requerimientos</h1>
+  <span class="espaciador"></span>
+  <button mat-stroked-button (click)="exportar()" [disabled]="exportando() || !datos()?.requerimientos?.length">
+    <mat-icon>download</mat-icon> {{ exportando() ? 'Exportando…' : 'Exportar a Excel' }}
+  </button>
+</div>
+
+<form class="filtros" [formGroup]="filtros" (ngSubmit)="buscar()">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Estado</mat-label>
+    <mat-select formControlName="estado">
+      <mat-option [value]="null">Todos</mat-option>
+      @for (e of estados; track e) {
+        <mat-option [value]="e">{{ nombreEstado[e] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Tipo</mat-label>
+    <mat-select formControlName="tipo">
+      <mat-option [value]="null">Todos</mat-option>
+      @for (t of tipos; track t) {
+        <mat-option [value]="t">{{ nombreTipo[t] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="rango">
+    <mat-label>Fecha de registro</mat-label>
+    <mat-date-range-input [rangePicker]="rango">
+      <input matStartDate formControlName="desde" placeholder="Desde" />
+      <input matEndDate formControlName="hasta" placeholder="Hasta" />
+    </mat-date-range-input>
+    <mat-datepicker-toggle matIconSuffix [for]="rango" />
+    <mat-date-range-picker #rango />
+  </mat-form-field>
+
+  <button mat-flat-button type="submit" [disabled]="cargando()">
+    <mat-icon>search</mat-icon> Buscar
+  </button>
+  <button mat-button type="button" (click)="limpiar()">Limpiar</button>
+</form>
+
+@if (cargando()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+} @else if (datos(); as d) {
+  <app-resumen-estados
+    [resumen]="d.resumen"
+    [estados]="estados"
+    [seleccionado]="filtros.controls.estado.value"
+    (elegir)="filtrarPorEstado($event)"
+  />
+  <app-tabla-rq [requerimientos]="d.requerimientos" mensajeVacio="No hay requerimientos con estos filtros." />
+}

@@ -1,0 +1,42 @@
+<div
+  class="zona"
+  [class.arrastrando]="arrastrando()"
+  [class.deshabilitada]="deshabilitado()"
+  (dragover)="alArrastrar($event)"
+  (dragleave)="arrastrando.set(false)"
+  (drop)="alSoltar($event)"
+>
+  <mat-icon>cloud_upload</mat-icon>
+  <span>Arrastra archivos aquí o</span>
+  <button mat-stroked-button type="button" [disabled]="deshabilitado()" (click)="entrada.click()">
+    Seleccionar archivos
+  </button>
+  <small class="texto-secundario">PDF, XLSX, DOCX, PNG o JPG · máx. 10 MB por archivo</small>
+  <input #entrada type="file" multiple hidden [accept]="accept" (change)="alSeleccionar(entrada)" />
+</div>
+
+@for (error of errores(); track error) {
+  <p class="error" role="alert">{{ error }}</p>
+}
+
+@if (archivos().length) {
+  <mat-list dense>
+    @for (archivo of archivos(); track archivo.name + archivo.size; let i = $index) {
+      <mat-list-item>
+        <mat-icon matListItemIcon>attach_file</mat-icon>
+        <span matListItemTitle>{{ archivo.name }}</span>
+        <span matListItemLine>{{ formatearTamano(archivo.size) }}</span>
+        <button
+          mat-icon-button
+          matListItemMeta
+          type="button"
+          [attr.aria-label]="'Quitar ' + archivo.name"
+          [disabled]="deshabilitado()"
+          (click)="quitar(i)"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      </mat-list-item>
+    }
+  </mat-list>
+}

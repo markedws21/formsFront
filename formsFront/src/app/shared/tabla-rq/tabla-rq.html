@@ -1,0 +1,61 @@
+<div class="marco">
+  <table mat-table [dataSource]="datos" matSort matSortActive="fechaRegistro" matSortDirection="desc">
+    <ng-container matColumnDef="codigo">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Código</th>
+      <td mat-cell *matCellDef="let rq" class="codigo">{{ rq.codigo }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="tipo">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Tipo</th>
+      <td mat-cell *matCellDef="let rq">{{ nombreDeTipo(rq) }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="plataforma">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Plataforma</th>
+      <td mat-cell *matCellDef="let rq">{{ rq.plataforma }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="descripcion">
+      <th mat-header-cell *matHeaderCellDef>Descripción</th>
+      <td mat-cell *matCellDef="let rq" class="descripcion" [title]="rq.descripcion">{{ rq.descripcion }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="estado">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Estado</th>
+      <td mat-cell *matCellDef="let rq"><app-estado-chip [estado]="rq.estado" /></td>
+    </ng-container>
+
+    <ng-container matColumnDef="cola">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>En cola</th>
+      <td mat-cell *matCellDef="let rq">
+        @if (rq.posicionCola) {
+          {{ rq.posicionCola }} de {{ rq.totalCola }}
+        } @else {
+          <span class="texto-secundario">—</span>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="responsable">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Responsable</th>
+      <td mat-cell *matCellDef="let rq">
+        {{ rq.responsable?.nombre ?? 'Sin asignar' }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="fechaRegistro">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Registrado</th>
+      <td mat-cell *matCellDef="let rq">{{ rq.fechaRegistro | date: 'dd/MM/yyyy HH:mm' }}</td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columnas()"></tr>
+    <tr mat-row *matRowDef="let rq; columns: columnas()" class="fila" tabindex="0"
+        (click)="abrir(rq)" (keydown.enter)="abrir(rq)"></tr>
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell vacio" [attr.colspan]="columnas().length">{{ mensajeVacio() }}</td>
+    </tr>
+  </table>
+</div>
+@if (paginar()) {
+  <mat-paginator [pageSize]="10" [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons />
+}

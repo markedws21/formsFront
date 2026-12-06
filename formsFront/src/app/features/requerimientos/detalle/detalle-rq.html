@@ -1,0 +1,176 @@
+<div class="barra-acciones">
+  <button mat-icon-button aria-label="Volver" (click)="volver()"><mat-icon>arrow_back</mat-icon></button>
+  @if (rq(); as r) {
+    <h1 class="page-title titulo">{{ r.codigo }}</h1>
+    <app-estado-chip [estado]="r.estado" />
+    @if (r.posicionCola) {
+      <span class="texto-secundario">Posición en cola: {{ r.posicionCola }} de {{ r.totalCola }}</span>
+    }
+  } @else {
+    <h1 class="page-title titulo">Detalle del requerimiento</h1>
+  }
+  <span class="espaciador"></span>
+  <button mat-icon-button aria-label="Actualizar" (click)="recargar()"><mat-icon>refresh</mat-icon></button>
+</div>
+
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+} @else if (!rq()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else {
+  @let r = rq()!;
+  <div class="columnas">
+    <div class="principal">
+      <mat-card appearance="outlined">
+        <mat-card-header><mat-card-title>Solicitud</mat-card-title></mat-card-header>
+        <mat-card-content>
+          <dl class="datos">
+            <div><dt>Tipo</dt><dd>{{ nombreTipo[r.tipo] }}</dd></div>
+            <div><dt>Plataforma</dt><dd>{{ r.plataforma }}</dd></div>
+            <div><dt>Solicitado por</dt><dd>{{ r.solicitante?.nombre ?? '—' }}</dd></div>
+            <div><dt>Email</dt><dd>{{ r.emailSolicitante ?? '—' }}</dd></div>
+            <div><dt>País</dt><dd>{{ r.pais?.nombre ?? '—' }}</dd></div>
+            <div><dt>Dirección</dt><dd>{{ r.direccion?.nombre ?? '—' }}</dd></div>
+            <div><dt>Gerente IC</dt><dd>{{ r.gerenteIc?.nombre ?? '—' }}</dd></div>
+            <div><dt>Cuenta</dt><dd>{{ r.cuenta?.nombre ?? '—' }}</dd></div>
+            <div><dt>Canal</dt><dd>{{ r.canal?.nombre ?? '—' }}</dd></div>
+            <div><dt>Registrado</dt><dd>{{ r.fechaRegistro | date: 'dd/MM/yyyy HH:mm' }}</dd></div>
+          </dl>
+          <h3 class="subtitulo">Descripción</h3>
+          <p class="descripcion">{{ r.descripcion }}</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined">
+        <mat-card-header><mat-card-title>Adjuntos</mat-card-title></mat-card-header>
+        <mat-card-content>
+          @if (r.adjuntos.length) {
+            <mat-list>
+              @for (a of r.adjuntos; track a.id) {
+                <mat-list-item>
+                  <mat-icon matListItemIcon>description</mat-icon>
+                  <span matListItemTitle>{{ a.nombreArchivo }}</span>
+                  <span matListItemLine>{{ formatearTamano(a.tamanoBytes) }}</span>
+                  <button
+                    mat-icon-button
+                    matListItemMeta
+                    [attr.aria-label]="'Descargar ' + a.nombreArchivo"
+                    [disabled]="descargando() === a.id"
+                    (click)="descargar(a)"
+                  >
+                    <mat-icon>download</mat-icon>
+                  </button>
+                </mat-list-item>
+              }
+            </mat-list>
+          } @else {
+            <p class="texto-secundario">Sin archivos adjuntos.</p>
+          }
+          <app-selector-archivos [(archivos)]="archivosNuevos" [deshabilitado]="subiendo()" />
+          @if (archivosNuevos().length) {
+            <div class="acciones-derecha">
+              <button mat-flat-button [disabled]="subiendo()" (click)="subirAdjuntos()">
+                <mat-icon>upload</mat-icon> {{ subiendo() ? 'Subiendo…' : 'Adjuntar' }}
+              </button>
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined">
+        <mat-card-header><mat-card-title>Comentarios</mat-card-title></mat-card-header>
+        <mat-card-content>
+          @for (c of comentarios(); track c.id) {
+            <div class="comentario">
+              <div class="autor">
+                <strong>{{ c.autor.nombre }}</strong>
+                <span class="texto-secundario">{{ c.rolAutor }} · {{ c.fecha | date: 'dd/MM/yyyy HH:mm' }}</span>
+              </div>
+              <p>{{ c.contenido }}</p>
+            </div>
+          } @empty {
+            <p class="texto-secundario">Aún no hay comentarios.</p>
+          }
+          <mat-form-field appearance="outline" class="ancho-completo" subscriptSizing="dynamic">
+            <mat-label>Escribe un comentario</mat-label>
+            <textarea matInput rows="3" [ngModel]="nuevoComentario()" (ngModelChange)="nuevoComentario.set($event)"
+                      [disabled]="comentando()"></textarea>
+          </mat-form-field>
+          <div class="acciones-derecha">
+            <button mat-flat-button [disabled]="comentando() || !nuevoComentario().trim()" (click)="comentar()">
+              <mat-icon>send</mat-icon> Comentar
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <div class="lateral">
+      @if (puedeAsignar() || puedeCambiarEstado()) {
+        <mat-card appearance="outlined" class="gestion">
+          <mat-card-header><mat-card-title>Gestión</mat-card-title></mat-card-header>
+          <mat-card-content>
+            @if (puedeAsignar()) {
+              <button mat-stroked-button class="ancho-completo" (click)="abrirAsignacion()">
+                <mat-icon>assignment_ind</mat-icon>
+                {{ r.responsable ? 'Replanificar asignación' : 'Asignar responsable' }}
+              </button>
+            }
+            @if (puedeCambiarEstado()) {
+              <mat-form-field appearance="outline" class="ancho-completo" subscriptSizing="dynamic">
+                <mat-label>Cambiar estado a</mat-label>
+                <mat-select [value]="nuevoEstado()" (valueChange)="nuevoEstado.set($event)" [disabled]="cambiandoEstado()">
+                  @for (e of r.estadosSiguientes; track e) {
+                    <mat-option [value]="e">{{ nombreEstado[e] }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="ancho-completo">
+                <mat-label>Observación (opcional)</mat-label>
+                <textarea matInput rows="2" [maxlength]="maxObservacion" [disabled]="cambiandoEstado()"
+                          [ngModel]="observacionEstado()" (ngModelChange)="observacionEstado.set($event)"></textarea>
+              </mat-form-field>
+              <button mat-flat-button class="ancho-completo" [disabled]="!nuevoEstado() || cambiandoEstado()" (click)="cambiarEstado()">
+                <mat-icon>sync_alt</mat-icon> Cambiar estado
+              </button>
+            }
+          </mat-card-content>
+        </mat-card>
+      }
+
+      <mat-card appearance="outlined">
+        <mat-card-header><mat-card-title>Atención</mat-card-title></mat-card-header>
+        <mat-card-content>
+          <dl class="datos una-columna">
+            <div><dt>Responsable</dt><dd>{{ r.responsable?.nombre ?? 'Sin asignar' }}</dd></div>
+            <div><dt>Prioridad</dt><dd>{{ r.prioridad ? nombrePrioridad[r.prioridad] : '—' }}</dd></div>
+            <div><dt>Días de desarrollo</dt><dd>{{ r.diasDesarrollo ?? '—' }}</dd></div>
+            <div><dt>Fecha de inicio</dt><dd>{{ (r.fechaInicio | date: 'dd/MM/yyyy') ?? '—' }}</dd></div>
+            <div><dt>Fecha de fin</dt><dd>{{ (r.fechaFin | date: 'dd/MM/yyyy') ?? '—' }}</dd></div>
+          </dl>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined">
+        <mat-card-header><mat-card-title>Historial de estados</mat-card-title></mat-card-header>
+        <mat-card-content>
+          <ol class="linea-tiempo">
+            @for (h of r.historial; track h.id) {
+              <li class="estado-{{ h.estadoNuevo }}">
+                <strong>{{ nombreEstado[h.estadoNuevo] }}</strong>
+                <span class="texto-secundario">
+                  {{ h.fechaCambio | date: 'dd/MM/yyyy HH:mm' }} · {{ h.usuario?.nombre ?? 'Sistema' }}
+                </span>
+                @if (h.observacion) {
+                  <p>{{ h.observacion }}</p>
+                }
+              </li>
+            } @empty {
+              <li class="texto-secundario">Sin movimientos.</li>
+            }
+          </ol>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+}

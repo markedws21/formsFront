@@ -1,0 +1,22 @@
+.marco {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+}
+
+.inactivo {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.acciones {
+  width: 56px;
+  text-align: right;
+}
+
+.vacio {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
