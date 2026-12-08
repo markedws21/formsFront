@@ -58,7 +58,6 @@ export class DetalleRq {
   private readonly dialog = inject(MatDialog);
   private readonly auth = inject(AuthService);
 
-  /** Parámetro :id de la ruta. */
   readonly id = input.required<string>();
 
   protected readonly nombreTipo = NOMBRE_TIPO;
@@ -71,13 +70,11 @@ export class DetalleRq {
 
   protected readonly maxObservacion = MAX_OBSERVACION;
 
-  /** El coordinador puede asignar o replanificar mientras el RQ no esté cerrado. */
   protected readonly puedeAsignar = computed(() => {
     const rq = this.rq();
     return !!rq && this.auth.tieneRol('COORDINADOR') && rq.estadosSiguientes.length > 0;
   });
 
-  /** Cambian estado el coordinador o el desarrollador responsable. */
   protected readonly puedeCambiarEstado = computed(() => {
     const rq = this.rq();
     if (!rq || rq.estadosSiguientes.length === 0) return false;

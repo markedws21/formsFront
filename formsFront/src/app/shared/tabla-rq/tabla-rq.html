@@ -49,7 +49,7 @@
     </ng-container>
 
     <tr mat-header-row *matHeaderRowDef="columnas()"></tr>
-    <tr mat-row *matRowDef="let rq; columns: columnas()" class="fila" tabindex="0"
+    <tr mat-row *matRowDef="let rq; columns: columnas()" class="fila" tabindex="0" [class.resaltada]="rq.id === resaltadoId()"
         (click)="abrir(rq)" (keydown.enter)="abrir(rq)"></tr>
     <tr class="mat-row" *matNoDataRow>
       <td class="mat-cell vacio" [attr.colspan]="columnas().length">{{ mensajeVacio() }}</td>

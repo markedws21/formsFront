@@ -47,7 +47,6 @@ export class AuthService {
     );
   }
 
-  /** Refresca los datos del usuario actual desde la API. */
   cargarUsuarioActual(): Observable<Usuario> {
     return this.http.get<Usuario>(`${this.url}/me`).pipe(
       tap((usuario) => {
@@ -62,10 +61,11 @@ export class AuthService {
     return rol !== null && roles.includes(rol);
   }
 
-  /** Cierra la sesión y lleva al login, opcionalmente recordando a dónde volver. */
-  logout(returnUrl?: string): void {
+  logout(returnUrl?: string, motivo?: 'expirada'): void {
     this.limpiar();
-    const queryParams = returnUrl && returnUrl !== '/login' ? { returnUrl } : undefined;
+    const queryParams: Record<string, string> = {};
+    if (returnUrl && !returnUrl.startsWith('/login')) queryParams['returnUrl'] = returnUrl;
+    if (motivo) queryParams['motivo'] = motivo;
     this.router.navigate(['/login'], { queryParams });
   }
 
@@ -73,7 +73,6 @@ export class AuthService {
     try {
       localStorage.setItem(CLAVE_SESION, JSON.stringify(s));
     } catch (e) {
-      // Almacenamiento lleno o bloqueado: la sesión sigue en memoria, pero se perderá al recargar.
       console.warn('No se pudo guardar la sesión en localStorage', e);
     }
     this.sesion.set(s);
@@ -84,7 +83,6 @@ export class AuthService {
     try {
       localStorage.removeItem(CLAVE_SESION);
     } catch {
-      /* sin acceso al almacenamiento */
     }
     clearTimeout(this.temporizadorExpiracion);
     this.sesion.set(null);
@@ -104,7 +102,6 @@ export class AuthService {
       try {
         localStorage.removeItem(CLAVE_SESION);
       } catch {
-        /* sin acceso al almacenamiento */
       }
       return null;
     }
@@ -114,15 +111,13 @@ export class AuthService {
     return new Date(s.expiraEn).getTime() <= Date.now();
   }
 
-  /** Cierra la sesión automáticamente cuando el token expira (HU01 CA3). */
   private programarExpiracion(): void {
     clearTimeout(this.temporizadorExpiracion);
     const s = this.sesion();
     if (!s) return;
     const restante = new Date(s.expiraEn).getTime() - Date.now();
-    // setTimeout admite como máximo ~24,8 días; el token dura 8 h.
     this.temporizadorExpiracion = setTimeout(
-      () => this.logout(this.router.url),
+      () => this.logout(this.router.url, 'expirada'),
       Math.min(Math.max(restante, 0), 2_147_483_647),
     );
   }

@@ -33,3 +33,18 @@ table {
   text-align: center;
   color: var(--mat-sys-on-surface-variant);
 }
+
+.resaltada {
+  animation: resaltar 3s ease-out;
+}
+
+@keyframes resaltar {
+  0%,
+  40% {
+    background: var(--mat-sys-primary-container);
+  }
+
+  100% {
+    background: transparent;
+  }
+}

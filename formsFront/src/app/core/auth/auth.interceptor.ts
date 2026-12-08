@@ -7,10 +7,6 @@ import { AuthService } from './auth.service';
 
 const URL_LOGIN = `${environment.apiUrl}/auth/login`;
 
-/**
- * Agrega el token Bearer a las peticiones hacia la API y, si la API responde 401
- * (token vencido o inválido), cierra la sesión y redirige al login.
- */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const router = inject(Router);
@@ -24,7 +20,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   return next(peticion).pipe(
     catchError((err: unknown) => {
       if (err instanceof HttpErrorResponse && err.status === 401 && esApi && !esLogin) {
-        auth.logout(router.url);
+        auth.logout(router.url, 'expirada');
       }
       return throwError(() => err);
     }),

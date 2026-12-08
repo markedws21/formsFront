@@ -9,7 +9,6 @@ import { routes } from './app.routes';
 import { AuthService } from './core/auth/auth.service';
 import { Rol, Usuario } from './core/models/usuario.model';
 
-/** AuthService falso con sesión iniciada para el rol indicado. */
 function authFalso(rol: Rol) {
   const usuario = signal<Usuario>({
     id: 1,
@@ -48,21 +47,18 @@ async function navegarComo(rol: Rol, url: string): Promise<string> {
 
 describe('Rutas por rol', () => {
   const casos: { rol: Rol; url: string; esperado: string }[] = [
-    // Inicio de cada rol al entrar a la raíz.
     { rol: 'ANALISTA', url: '/', esperado: '/inicio' },
     { rol: 'COORDINADOR', url: '/', esperado: '/indicadores' },
     { rol: 'DESARROLLADOR', url: '/', esperado: '/bandeja' },
-    // Pantallas propias de cada rol (antes, Coordinador y Desarrollador entraban en bucle).
     { rol: 'COORDINADOR', url: '/indicadores', esperado: '/indicadores' },
     { rol: 'COORDINADOR', url: '/usuarios', esperado: '/usuarios' },
     { rol: 'COORDINADOR', url: '/bandeja', esperado: '/bandeja' },
     { rol: 'DESARROLLADOR', url: '/bandeja', esperado: '/bandeja' },
-    { rol: 'ANALISTA', url: '/mis-rq', esperado: '/mis-rq' },
-    // Pantallas de otro rol: vuelven al inicio del propio.
+    { rol: 'ANALISTA', url: '/historico', esperado: '/historico' },
+    { rol: 'ANALISTA', url: '/mis-rq', esperado: '/inicio' },
     { rol: 'ANALISTA', url: '/usuarios', esperado: '/inicio' },
     { rol: 'DESARROLLADOR', url: '/indicadores', esperado: '/bandeja' },
-    { rol: 'COORDINADOR', url: '/mis-rq', esperado: '/indicadores' },
-    // Compartidas.
+    { rol: 'COORDINADOR', url: '/historico', esperado: '/indicadores' },
     { rol: 'DESARROLLADOR', url: '/requerimientos/1', esperado: '/requerimientos/1' },
     { rol: 'COORDINADOR', url: '/notificaciones', esperado: '/notificaciones' },
   ];

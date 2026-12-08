@@ -35,7 +35,6 @@ export class ConfirmarDialog {
   protected readonly datos = inject<DatosConfirmacion>(MAT_DIALOG_DATA);
 }
 
-/** Abre un diálogo de confirmación; emite true si el usuario acepta. */
 export function confirmar(dialog: MatDialog, datos: DatosConfirmacion): Observable<boolean | undefined> {
   return dialog.open<ConfirmarDialog, DatosConfirmacion, boolean>(ConfirmarDialog, { data: datos, width: '420px' }).afterClosed();
 }

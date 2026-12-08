@@ -1,7 +1,3 @@
-/**
- * Proxy del servidor de desarrollo: /api -> backend en http://localhost:8080.
- * El navegador solo habla con ng serve (mismo origen), así que no intervienen las reglas CORS.
- */
 const BACKEND = 'http://localhost:8080';
 
 export default {
@@ -10,10 +6,8 @@ export default {
     secure: false,
     changeOrigin: true,
     configure: (proxy) => {
-      // Sin cabecera Origin el backend trata la llamada como una petición directa.
       proxy.on('proxyReq', (proxyReq) => proxyReq.removeHeader('origin'));
 
-      // Si el backend no responde, devolver el error con el formato de la API para que la app lo muestre.
       proxy.on('error', (err, req, res) => {
         const codigo = err?.code ?? err?.message ?? 'desconocido';
         console.error(`[proxy] ${req.method} ${req.url} -> ${BACKEND}: ${codigo}`);

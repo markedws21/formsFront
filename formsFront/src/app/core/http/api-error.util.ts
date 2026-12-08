@@ -11,14 +11,12 @@ const MENSAJES_POR_ESTADO: Record<number, string> = {
   504: 'El servidor de la API tardó demasiado en responder.',
 };
 
-/** Obtiene el texto a mostrar al usuario a partir de un error HTTP. */
 export function mensajeDeError(err: unknown): string {
   if (err instanceof HttpErrorResponse) {
     const cuerpo = err.error as Partial<ApiError> | null;
     if (cuerpo && typeof cuerpo === 'object' && typeof cuerpo.mensaje === 'string' && cuerpo.mensaje) {
       return cuerpo.mensaje;
     }
-    // Respuesta que no es el JSON de error de la API (por ejemplo, una página HTML del servidor).
     console.error('Error HTTP no esperado', err);
     return MENSAJES_POR_ESTADO[err.status] ?? `Ocurrió un error inesperado (código ${err.status}).`;
   }

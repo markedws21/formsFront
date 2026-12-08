@@ -25,7 +25,9 @@ import {
   NOMBRE_ESTADO,
   NOMBRE_PRIORIDAD,
   NOMBRE_TIPO,
+  EstadoRq,
   Pagina,
+  ResumenBandeja,
   PLATAFORMAS,
   RequerimientoResumen,
   TIPOS,
@@ -34,9 +36,9 @@ import { Usuario } from '../../core/models/usuario.model';
 import { RequerimientoService } from '../../core/requerimientos/requerimiento.service';
 import { UsuarioService } from '../../core/usuarios/usuario.service';
 import { EstadoChip } from '../../shared/estado-chip/estado-chip';
+import { ResumenEstados } from '../../shared/resumen-estados/resumen-estados';
 import { aIsoFecha } from '../../shared/util/fecha.util';
 import { BandejaFiltrosStore, ESTADO_BANDEJA_INICIAL } from './bandeja-filtros.store';
-
 
 @Component({
   selector: 'app-bandeja',
@@ -55,6 +57,7 @@ import { BandejaFiltrosStore, ESTADO_BANDEJA_INICIAL } from './bandeja-filtros.s
     MatSortModule,
     MatTableModule,
     EstadoChip,
+    ResumenEstados,
   ],
   templateUrl: './bandeja.html',
   styleUrl: './bandeja.scss',
@@ -94,6 +97,7 @@ export class Bandeja implements OnInit {
     plataforma: [this.inicial.plataforma],
     paisId: [this.inicial.paisId],
     responsableId: [this.inicial.responsableId],
+    sinAsignar: [this.inicial.sinAsignar],
     desde: [this.inicial.desde],
     hasta: [this.inicial.hasta],
     soloMios: [this.inicial.soloMios],
@@ -109,8 +113,11 @@ export class Bandeja implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly paises = signal<Catalogo[]>([]);
   protected readonly desarrolladores = signal<Usuario[]>([]);
+  protected readonly resumen = signal<ResumenBandeja | null>(null);
 
   private peticion?: Subscription;
+  private peticionResumen?: Subscription;
+  private claveResumen = '';
 
   constructor() {
     inject(CatalogoService)
@@ -124,7 +131,6 @@ export class Bandeja implements OnInit {
   }
 
   ngOnInit(): void {
-    // El código se busca mientras se escribe; el resto de filtros al cambiar.
     const { codigo, ...resto } = this.filtros.controls;
     codigo.valueChanges
       .pipe(debounceTime(400), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
@@ -132,6 +138,13 @@ export class Bandeja implements OnInit {
     merge(...Object.values(resto).map((c): Observable<unknown> => c.valueChanges))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.irAPrimeraPagina());
+    merge(resto.responsableId.valueChanges, resto.soloMios.valueChanges)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        const { responsableId, soloMios, sinAsignar } = this.filtros.getRawValue();
+        const asignado = this.esCoordinador ? responsableId !== null : soloMios;
+        if (sinAsignar && asignado) this.filtros.controls.sinAsignar.setValue(false, { emitEvent: false });
+      });
     this.cargar();
   }
 
@@ -148,10 +161,31 @@ export class Bandeja implements OnInit {
   }
 
   protected limpiar(): void {
-    const { codigo, estado, tipo, plataforma, paisId, responsableId, desde, hasta, soloMios } =
+    const { codigo, estado, tipo, plataforma, paisId, responsableId, sinAsignar, desde, hasta, soloMios } =
       ESTADO_BANDEJA_INICIAL;
     this.filtros.setValue(
-      { codigo, estado, tipo, plataforma, paisId, responsableId, desde, hasta, soloMios },
+      { codigo, estado, tipo, plataforma, paisId, responsableId, sinAsignar, desde, hasta, soloMios },
+      { emitEvent: false },
+    );
+    this.irAPrimeraPagina();
+  }
+
+  protected readonly tarjetaActiva = (): EstadoRq | 'SIN_ASIGNAR' | null =>
+    this.filtros.controls.sinAsignar.value ? 'SIN_ASIGNAR' : this.filtros.controls.estado.value;
+
+  protected filtrarEstado(estado: EstadoRq | null): void {
+    const { estado: control, sinAsignar } = this.filtros.controls;
+    const nuevo = !sinAsignar.value && control.value === estado ? null : estado;
+    this.filtros.patchValue({ estado: nuevo, sinAsignar: false }, { emitEvent: false });
+    this.irAPrimeraPagina();
+  }
+
+  protected filtrarSinAsignar(): void {
+    const activo = !this.filtros.controls.sinAsignar.value;
+    this.filtros.patchValue(
+      activo
+        ? { sinAsignar: true, estado: null, responsableId: null, soloMios: false }
+        : { sinAsignar: false },
       { emitEvent: false },
     );
     this.irAPrimeraPagina();
@@ -168,7 +202,6 @@ export class Bandeja implements OnInit {
   protected tipoDe(rq: RequerimientoResumen): string {
     return NOMBRE_TIPO[rq.tipo];
   }
-
 
   private irAPrimeraPagina(): void {
     this.page.set(0);
@@ -191,10 +224,19 @@ export class Bandeja implements OnInit {
       tipo: v.tipo,
       plataforma: v.plataforma,
       paisId: v.paisId,
-      responsableId: this.esCoordinador ? v.responsableId : v.soloMios ? (this.auth.usuario()?.id ?? null) : null,
+      responsableId: v.sinAsignar
+        ? null
+        : this.esCoordinador
+          ? v.responsableId
+          : v.soloMios
+            ? (this.auth.usuario()?.id ?? null)
+            : null,
+      sinAsignar: (this.esCoordinador && v.sinAsignar) || null,
       desde: aIsoFecha(v.desde),
       hasta: aIsoFecha(v.hasta),
     };
+
+    this.cargarResumen(filtros);
 
     this.peticion?.unsubscribe();
     this.cargando.set(true);
@@ -215,5 +257,22 @@ export class Bandeja implements OnInit {
           this.cargando.set(false);
         },
       });
+  }
+
+  private cargarResumen(filtros: FiltrosBandeja): void {
+    const { estado: _estado, sinAsignar: _sinAsignar, ...base } = filtros;
+    const clave = JSON.stringify(base);
+    if (clave === this.claveResumen && this.resumen()) return;
+    this.claveResumen = clave;
+    this.peticionResumen?.unsubscribe();
+    this.peticionResumen = this.servicio.resumenBandeja(base).subscribe({
+      next: (r) => this.resumen.set(r),
+      error: () => this.resumen.set(null),
+    });
+  }
+
+  protected recargar(): void {
+    this.claveResumen = '';
+    this.cargar();
   }
 }

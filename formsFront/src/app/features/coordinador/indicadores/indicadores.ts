@@ -20,7 +20,6 @@ import { ESTADOS, EstadoRq, NOMBRE_ESTADO } from '../../../core/models/requerimi
 import { ReporteService } from '../../../core/reportes/reporte.service';
 import { aIsoFecha } from '../../../shared/util/fecha.util';
 
-/** La barra más larga ocupa el 80 % de la pista; el resto queda para la etiqueta de valor. */
 const ESCALA = 80;
 
 interface BarraEstado {
@@ -41,7 +40,6 @@ interface BarraCarga {
   anchoCerrados: number;
 }
 
-/** Panel de indicadores del coordinador. */
 @Component({
   selector: 'app-indicadores',
   imports: [
@@ -137,7 +135,6 @@ export class Indicadores {
 
   protected cargar(): void {
     const { desde, hasta, paisId } = this.filtros.getRawValue();
-    // El rango se aplica cuando ambas fechas están completas (o ninguna).
     if (!!desde !== !!hasta) return;
     this.peticion?.unsubscribe();
     this.cargando.set(true);

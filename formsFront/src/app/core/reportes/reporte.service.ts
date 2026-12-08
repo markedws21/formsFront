@@ -10,7 +10,6 @@ export class ReporteService {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/reportes`;
 
-  /** Solo COORDINADOR. */
   indicadores(filtros: FiltrosIndicadores = {}): Observable<Indicadores> {
     return this.http.get<Indicadores>(`${this.url}/indicadores`, { params: paramsDe(filtros) });
   }

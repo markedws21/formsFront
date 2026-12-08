@@ -10,7 +10,6 @@ import { mensajeDeError } from '../../core/http/api-error.util';
 import { Notificacion } from '../../core/models/notificacion.model';
 import { NotificacionService } from '../../core/notificaciones/notificacion.service';
 
-/** Bandeja de notificaciones del usuario (todos los roles). */
 @Component({
   selector: 'app-notificaciones',
   imports: [DatePipe, MatButtonModule, MatButtonToggleModule, MatIconModule, MatProgressBarModule],

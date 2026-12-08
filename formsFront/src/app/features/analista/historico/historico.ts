@@ -25,7 +25,6 @@ import { aIsoFecha } from '../../../shared/util/fecha.util';
 import { ResumenEstados } from '../../../shared/resumen-estados/resumen-estados';
 import { TablaRq } from '../../../shared/tabla-rq/tabla-rq';
 
-/** Histórico completo de RQ del analista, con filtros y exportación a Excel. */
 @Component({
   selector: 'app-historico',
   imports: [
@@ -48,7 +47,6 @@ export class Historico implements OnInit {
   private readonly servicio = inject(RequerimientoService);
   private readonly snackBar = inject(MatSnackBar);
 
-  /** Estado inicial desde ?estado= (por ejemplo, al venir desde Inicio). */
   readonly estadoInicial = input<EstadoRq | undefined>(undefined, { alias: 'estado' });
 
   protected readonly estados = ESTADOS;

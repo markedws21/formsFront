@@ -5,7 +5,6 @@ import { environment } from '../../../environments/environment';
 import { paramsDe } from '../http/params.util';
 import { Rol, Usuario, UsuarioRequest } from '../models/usuario.model';
 
-/** Gestión de usuarios (solo COORDINADOR). */
 @Injectable({ providedIn: 'root' })
 export class UsuarioService {
   private readonly http = inject(HttpClient);

@@ -32,7 +32,6 @@ import { NOMBRE_ROL } from '../../../layout/menu';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UsuarioDialog {
-  /** Usuario a editar, o null para crear uno nuevo. */
   protected readonly usuario = inject<Usuario | null>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(MatDialogRef<UsuarioDialog, Usuario>);
   private readonly servicio = inject(UsuarioService);

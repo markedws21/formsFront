@@ -8,7 +8,6 @@ export interface LoginRequest {
 export interface LoginResponse {
   token: string;
   tipo: 'Bearer';
-  /** Fecha ISO en UTC. */
   expiraEn: string;
   usuario: Usuario;
 }

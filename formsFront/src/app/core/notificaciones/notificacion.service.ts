@@ -9,7 +9,6 @@ export class NotificacionService {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/notificaciones`;
 
-  /** Cantidad de notificaciones no leídas (badge de la campana). */
   readonly noLeidas = signal(0);
 
   listar(soloNoLeidas = false): Observable<Notificacion[]> {

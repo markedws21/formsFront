@@ -8,6 +8,7 @@ export interface EstadoBandeja {
   plataforma: Plataforma | null;
   paisId: number | null;
   responsableId: number | null;
+  sinAsignar: boolean;
   desde: Date | null;
   hasta: Date | null;
   soloMios: boolean;
@@ -24,6 +25,7 @@ export const ESTADO_BANDEJA_INICIAL: EstadoBandeja = {
   plataforma: null,
   paisId: null,
   responsableId: null,
+  sinAsignar: false,
   desde: null,
   hasta: null,
   soloMios: true,
@@ -33,7 +35,6 @@ export const ESTADO_BANDEJA_INICIAL: EstadoBandeja = {
   sortDireccion: 'desc',
 };
 
-/** Conserva filtros, página y orden de la bandeja al ir al detalle y volver. */
 @Injectable({ providedIn: 'root' })
 export class BandejaFiltrosStore {
   readonly estado = signal<EstadoBandeja>(ESTADO_BANDEJA_INICIAL);

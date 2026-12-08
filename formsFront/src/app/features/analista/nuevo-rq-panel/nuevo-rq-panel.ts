@@ -2,16 +2,14 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
-import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { Router, RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { forkJoin, Observable } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { CatalogoService } from '../../../core/catalogos/catalogo.service';
 import { mensajeDeError } from '../../../core/http/api-error.util';
@@ -21,25 +19,27 @@ import {
   NuevoRequerimiento,
   Plataforma,
   PLATAFORMAS,
+  RequerimientoDetalle,
   TipoRq,
   TIPOS,
 } from '../../../core/models/requerimiento.model';
 import { RequerimientoService } from '../../../core/requerimientos/requerimiento.service';
+import { confirmar } from '../../../shared/confirmar-dialog/confirmar-dialog';
 import { SelectorArchivos } from '../../../shared/selector-archivos/selector-archivos';
 
 type Catalogos = Record<TipoCatalogo, Catalogo[]>;
+type CampoCatalogo = 'paisId' | 'direccionId' | 'gerenteIcId' | 'cuentaId' | 'canalId';
 
-export const MAX_DESCRIPCION = 4000;
+const MAX_DESCRIPCION = 4000;
 
 @Component({
-  selector: 'app-nuevo-rq',
+  selector: 'app-nuevo-rq-panel',
   imports: [
     ReactiveFormsModule,
-    RouterLink,
     MatButtonModule,
     MatButtonToggleModule,
-    MatCardModule,
     MatCheckboxModule,
+    MatDialogModule,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
@@ -47,15 +47,15 @@ export const MAX_DESCRIPCION = 4000;
     MatSelectModule,
     SelectorArchivos,
   ],
-  templateUrl: './nuevo-rq.html',
-  styleUrl: './nuevo-rq.scss',
+  templateUrl: './nuevo-rq-panel.html',
+  styleUrl: './nuevo-rq-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class NuevoRq {
+export class NuevoRqPanel {
   private readonly servicio = inject(RequerimientoService);
   private readonly catalogoService = inject(CatalogoService);
-  private readonly router = inject(Router);
-  private readonly snackBar = inject(MatSnackBar);
+  private readonly dialogRef = inject(MatDialogRef<NuevoRqPanel, RequerimientoDetalle>);
+  private readonly dialog = inject(MatDialog);
   protected readonly auth = inject(AuthService);
 
   protected readonly tipos = TIPOS;
@@ -63,7 +63,7 @@ export class NuevoRq {
   protected readonly nombreTipo = NOMBRE_TIPO;
   protected readonly maxDescripcion = MAX_DESCRIPCION;
 
-  protected readonly campos: { control: 'paisId' | 'direccionId' | 'gerenteIcId' | 'cuentaId' | 'canalId'; catalogo: TipoCatalogo; etiqueta: string }[] = [
+  protected readonly campos: { control: CampoCatalogo; catalogo: TipoCatalogo; etiqueta: string }[] = [
     { control: 'paisId', catalogo: 'paises', etiqueta: 'País' },
     { control: 'direccionId', catalogo: 'direcciones', etiqueta: 'Dirección' },
     { control: 'gerenteIcId', catalogo: 'gerentes', etiqueta: 'Gerente IC' },
@@ -91,6 +91,11 @@ export class NuevoRq {
 
   constructor() {
     this.cargarCatalogos();
+    this.dialogRef.disableClose = true;
+    this.dialogRef.backdropClick().subscribe(() => this.cerrar());
+    this.dialogRef.keydownEvents().subscribe((e) => {
+      if (e.key === 'Escape') this.cerrar();
+    });
   }
 
   protected cargarCatalogos(): void {
@@ -107,6 +112,15 @@ export class NuevoRq {
     });
   }
 
+  protected cerrar(): void {
+    if (this.enviando()) return;
+    if (!this.form.dirty && !this.archivos().length) {
+      this.dialogRef.close();
+      return;
+    }
+    this.confirmarDescarte().subscribe((ok) => ok && this.dialogRef.close());
+  }
+
   protected registrar(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -120,15 +134,21 @@ export class NuevoRq {
     const datos = { ...valor, descripcion: valor.descripcion.trim() } as NuevoRequerimiento;
 
     this.servicio.registrar(datos, this.archivos()).subscribe({
-      next: (rq) => {
-        this.snackBar.open(`${rq.codigo} registrado correctamente.`, 'Cerrar', { duration: 5000 });
-        this.router.navigate(['/requerimientos', rq.id]);
-      },
+      next: (rq) => this.dialogRef.close(rq),
       error: (e) => {
         this.errorEnvio.set(mensajeDeError(e));
         this.enviando.set(false);
         this.form.enable();
       },
+    });
+  }
+
+  private confirmarDescarte(): Observable<boolean | undefined> {
+    return confirmar(this.dialog, {
+      titulo: 'Descartar requerimiento',
+      mensaje: 'Tienes datos sin guardar. ¿Deseas cerrar el formulario y descartarlos?',
+      confirmar: 'Descartar',
+      peligroso: true,
     });
   }
 }

@@ -25,7 +25,6 @@ export const routes: Routes = [
         },
       },
 
-      // ANALISTA
       {
         path: '',
         canMatch: [rolGuard('ANALISTA')],
@@ -36,16 +35,6 @@ export const routes: Routes = [
             loadComponent: () => import('./features/analista/inicio/inicio').then((m) => m.Inicio),
           },
           {
-            path: 'requerimientos/nuevo',
-            title: 'Nuevo RQ · LuckyRQ',
-            loadComponent: () => import('./features/analista/nuevo-rq/nuevo-rq').then((m) => m.NuevoRq),
-          },
-          {
-            path: 'mis-rq',
-            title: 'Mis RQ · LuckyRQ',
-            loadComponent: () => import('./features/analista/mis-rq/mis-rq').then((m) => m.MisRq),
-          },
-          {
             path: 'historico',
             title: 'Histórico · LuckyRQ',
             loadComponent: () => import('./features/analista/historico/historico').then((m) => m.Historico),
@@ -53,7 +42,6 @@ export const routes: Routes = [
         ],
       },
 
-      // COORDINADOR
       {
         path: '',
         canMatch: [rolGuard('COORDINADOR')],
@@ -82,7 +70,6 @@ export const routes: Routes = [
         ],
       },
 
-      // COORDINADOR y DESARROLLADOR
       {
         path: 'bandeja',
         canMatch: [rolGuard('COORDINADOR', 'DESARROLLADOR')],
@@ -90,7 +77,6 @@ export const routes: Routes = [
         loadComponent: () => import('./features/bandeja/bandeja').then((m) => m.Bandeja),
       },
 
-      // Todos los roles
       {
         path: 'requerimientos/:id',
         title: 'Detalle de RQ · LuckyRQ',

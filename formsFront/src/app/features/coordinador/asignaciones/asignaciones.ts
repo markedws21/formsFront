@@ -28,7 +28,6 @@ import { AsignacionDialog } from '../../requerimientos/asignacion-dialog/asignac
 
 type Vista = 'PENDIENTE' | 'EN_PROCESO' | 'VALIDACION';
 
-/** Cola de RQ para asignar o replanificar, junto con la carga de cada desarrollador. */
 @Component({
   selector: 'app-asignaciones',
   imports: [
@@ -77,7 +76,6 @@ export class Asignaciones {
     this.requerimientos.set(null);
     this.error.set(null);
     const estado: EstadoRq = this.vista();
-    // La cola se atiende por orden de llegada: los más antiguos primero.
     this.servicio.bandeja({ estado }, { page: 0, size: 100, sort: 'fechaRegistro,asc' }).subscribe({
       next: (p) => {
         this.requerimientos.set(p.contenido);
@@ -87,10 +85,6 @@ export class Asignaciones {
     });
   }
 
-  /**
-   * La API solo informa la carga de quienes tienen RQ asignados; se completa con los
-   * desarrolladores activos sin asignaciones para que aparezcan con 0.
-   */
   private cargarCarga(): void {
     forkJoin({
       indicadores: this.reportes.indicadores(),

@@ -1,5 +1,3 @@
-// Paleta validada (scripts/validate_palette.js, modo claro): serie 1 azul, serie 2 naranja.
-// El naranja queda bajo 3:1 contra el fondo, por eso cada barra lleva su valor y hay vista de tabla.
 $serie-1: #257de0;
 $serie-2: #f47230;
 
@@ -95,7 +93,7 @@ mat-card-header {
 .pista {
   display: flex;
   align-items: center;
-  gap: 2px; // separación de 2px entre segmentos
+  gap: 2px;
   height: 24px;
   border-radius: 4px;
 }
@@ -104,7 +102,6 @@ mat-card-header {
   height: 18px;
   min-width: 4px;
 
-  // Extremo de datos redondeado; anclado al eje (lado izquierdo recto).
   &:last-of-type {
     border-radius: 0 4px 4px 0;
   }

@@ -1,9 +1,12 @@
 <div class="barra-acciones">
   <h1 class="page-title">Hola, {{ auth.usuario()?.nombres }}</h1>
   <span class="espaciador"></span>
-  <a mat-flat-button routerLink="/requerimientos/nuevo">
+  <button mat-icon-button aria-label="Actualizar" [disabled]="cargando()" (click)="cargar()">
+    <mat-icon>refresh</mat-icon>
+  </button>
+  <button mat-flat-button (click)="nuevoRq()">
     <mat-icon>add</mat-icon> Nuevo RQ
-  </a>
+  </button>
 </div>
 
 @if (error()) {
@@ -11,22 +14,37 @@
 } @else if (!datos()) {
   <mat-progress-bar mode="indeterminate" />
 } @else {
-  <app-resumen-estados [resumen]="datos()!.resumen" [estados]="estados" (elegir)="verEstado($event)" />
+  <app-resumen-estados
+    [resumen]="datos()!.resumen"
+    [estados]="estados"
+    [seleccionado]="estado()"
+    [total]="datos()!.requerimientos.length"
+    (elegir)="alternarEstado($event)"
+    (todos)="estado.set(null)"
+  />
 
-  <mat-card appearance="outlined">
-    <mat-card-header>
-      <mat-card-title>Mis últimos requerimientos</mat-card-title>
-    </mat-card-header>
-    <mat-card-content>
-      <app-tabla-rq
-        [requerimientos]="recientes()"
-        [mostrarCola]="true"
-        [paginar]="false"
-        mensajeVacio="Aún no has registrado requerimientos."
-      />
-    </mat-card-content>
-    <mat-card-actions align="end">
-      <a mat-button routerLink="/mis-rq">Ver mis RQ en curso</a>
-    </mat-card-actions>
-  </mat-card>
+  <div class="barra-acciones">
+    <h2 class="subtitulo-seccion">Mis requerimientos</h2>
+    <span class="espaciador"></span>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Tipo</mat-label>
+      <mat-select [ngModel]="tipo()" (ngModelChange)="tipo.set($event)">
+        <mat-option [value]="null">Todos</mat-option>
+        @for (t of tipos; track t) {
+          <mat-option [value]="t">{{ nombreTipo[t] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <span class="texto-secundario">{{ filtrados().length }} requerimiento(s)</span>
+  </div>
+
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <app-tabla-rq
+    [requerimientos]="filtrados()"
+    [mostrarCola]="true"
+    [resaltadoId]="resaltadoId()"
+    mensajeVacio="No tienes requerimientos con estos filtros."
+  />
 }

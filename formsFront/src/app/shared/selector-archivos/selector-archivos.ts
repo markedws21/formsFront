@@ -4,7 +4,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { ACCEPT_ARCHIVOS, formatearTamano, validarArchivo } from '../util/archivos.util';
 
-/** Zona para elegir o arrastrar archivos; valida formato y tamaño antes de aceptarlos. */
 @Component({
   selector: 'app-selector-archivos',
   imports: [MatButtonModule, MatIconModule, MatListModule],

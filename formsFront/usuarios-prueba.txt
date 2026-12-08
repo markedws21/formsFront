@@ -1,0 +1,22 @@
+LuckyRQ - Usuarios de prueba
+============================
+
+Clave para todos: Lucky2026!
+
+Correo                        Rol             Nombre
+----------------------------  --------------  ----------------------
+coordinador@luckyrq.test      Coordinador     Coordinador LuckyRQ
+analista1@luckyrq.test        Analista        Ana Analista
+analista2@luckyrq.test        Analista        Segundo analista
+dev1@luckyrq.test             Desarrollador   Dario Desarrollador
+dev2@luckyrq.test             Desarrollador   Elena Desarrolladora
+inactivo@luckyrq.test         Analista        Desactivado (no puede ingresar)
+
+Pantalla de inicio por rol
+--------------------------
+Analista       -> Inicio (Nuevo RQ, Mis RQ, Histórico, Notificaciones)
+Coordinador    -> Indicadores (Bandeja, Asignaciones, Catálogos, Usuarios)
+Desarrollador  -> Bandeja de RQ (cambia el estado de los RQ asignados a él)
+
+Frontend: http://localhost:4200  (npm start)
+API:      http://localhost:8080  (Swagger: http://localhost:8080/swagger-ui.html)

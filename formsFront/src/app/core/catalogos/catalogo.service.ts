@@ -13,12 +13,10 @@ export class CatalogoService {
     return this.http.get<Catalogo[]>(`${this.url}/${tipo}`, { params: { soloActivos } });
   }
 
-  /** Solo COORDINADOR. */
   crear(tipo: TipoCatalogo, datos: CatalogoRequest): Observable<Catalogo> {
     return this.http.post<Catalogo>(`${this.url}/${tipo}`, datos);
   }
 
-  /** Solo COORDINADOR. Desactivar = activo: false. */
   actualizar(tipo: TipoCatalogo, id: number, datos: CatalogoRequest): Observable<Catalogo> {
     return this.http.put<Catalogo>(`${this.url}/${tipo}/${id}`, datos);
   }

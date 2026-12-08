@@ -29,7 +29,6 @@ body {
   margin: 0 0 16px;
 }
 
-/* Colores por estado del RQ (usados por app-estado-chip y las tarjetas de resumen). */
 .estado-PENDIENTE { --estado-fondo: #fff4d6; --estado-texto: #7a5300; }
 .estado-EN_PROCESO { --estado-fondo: #dbeafe; --estado-texto: #1e4fa3; }
 .estado-VALIDACION { --estado-fondo: #ede4ff; --estado-texto: #5b3aa8; }
@@ -50,4 +49,19 @@ body {
 
 .texto-secundario {
   color: var(--mat-sys-on-surface-variant);
+}
+
+.panel-lateral {
+  .mat-mdc-dialog-surface {
+    border-radius: 0;
+  }
+
+  .mat-mdc-dialog-container {
+    --mat-dialog-container-max-width: 100vw;
+  }
+}
+
+.subtitulo-seccion {
+  margin: 0;
+  font: var(--mat-sys-title-large);
 }

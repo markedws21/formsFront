@@ -39,10 +39,6 @@ function rangoFechasValido(grupo: AbstractControl): ValidationErrors | null {
   return inicio && fin && fin < inicio ? { rangoFechas: true } : null;
 }
 
-/**
- * Asigna o replanifica un RQ (COORDINADOR). Recibe el RQ y, al guardar, se cierra
- * devolviendo el detalle actualizado.
- */
 @Component({
   selector: 'app-asignacion-dialog',
   imports: [
@@ -101,7 +97,6 @@ export class AsignacionDialog {
         },
       });
 
-    // Sugiere la fecha de fin a partir del inicio y los días, mientras el usuario no la edite.
     const { fechaInicio, diasDesarrollo, fechaFin } = this.form.controls;
     merge(fechaInicio.valueChanges, diasDesarrollo.valueChanges)
       .pipe(takeUntilDestroyed(inject(DestroyRef)))
@@ -142,7 +137,6 @@ export class AsignacionDialog {
       });
   }
 
-  /** Al asignar por primera vez un RQ pendiente, lo más habitual es pasarlo a EN_PROCESO. */
   private estadoSugerido(): EstadoRq | null {
     return this.rq.estado === 'PENDIENTE' && !this.rq.responsable ? 'EN_PROCESO' : null;
   }

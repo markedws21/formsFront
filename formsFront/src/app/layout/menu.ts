@@ -9,8 +9,6 @@ export interface OpcionMenu {
 export const MENU_POR_ROL: Record<Rol, OpcionMenu[]> = {
   ANALISTA: [
     { etiqueta: 'Inicio', icono: 'home', ruta: '/inicio' },
-    { etiqueta: 'Nuevo RQ', icono: 'add_circle', ruta: '/requerimientos/nuevo' },
-    { etiqueta: 'Mis RQ', icono: 'assignment', ruta: '/mis-rq' },
     { etiqueta: 'Histórico', icono: 'history', ruta: '/historico' },
     { etiqueta: 'Notificaciones', icono: 'notifications', ruta: '/notificaciones' },
   ],
@@ -24,7 +22,6 @@ export const MENU_POR_ROL: Record<Rol, OpcionMenu[]> = {
   DESARROLLADOR: [{ etiqueta: 'Bandeja de RQ', icono: 'inbox', ruta: '/bandeja' }],
 };
 
-/** Página de inicio de cada rol (primera opción de su menú). */
 export const INICIO_POR_ROL: Record<Rol, string> = {
   ANALISTA: '/inicio',
   COORDINADOR: '/indicadores',

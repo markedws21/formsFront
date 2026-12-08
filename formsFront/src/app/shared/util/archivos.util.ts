@@ -4,7 +4,6 @@ export const EXTENSIONES_PERMITIDAS = ['pdf', 'xlsx', 'docx', 'png', 'jpg', 'jpe
 export const ACCEPT_ARCHIVOS = EXTENSIONES_PERMITIDAS.map((e) => `.${e}`).join(',');
 export const TAMANO_MAXIMO_BYTES = 10 * 1024 * 1024;
 
-/** Devuelve el motivo por el que un archivo no se puede adjuntar, o null si es válido. */
 export function validarArchivo(archivo: File): string | null {
   const ext = archivo.name.split('.').pop()?.toLowerCase() ?? '';
   if (!EXTENSIONES_PERMITIDAS.includes(ext)) {
@@ -22,7 +21,6 @@ export function formatearTamano(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-/** Guarda en disco una respuesta binaria, usando el nombre de Content-Disposition si viene. */
 export function guardarDescarga(resp: HttpResponse<Blob>, nombrePorDefecto: string): void {
   if (!resp.body) return;
   const nombre = nombreDesdeCabecera(resp.headers.get('Content-Disposition')) ?? nombrePorDefecto;
@@ -41,7 +39,6 @@ function nombreDesdeCabecera(cabecera: string | null): string | null {
     try {
       return decodeURIComponent(utf8[1].trim());
     } catch {
-      /* sigue con filename= */
     }
   }
   const simple = /filename="?([^";]+)"?/i.exec(cabecera);

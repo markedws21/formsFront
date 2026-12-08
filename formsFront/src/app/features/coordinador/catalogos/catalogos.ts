@@ -15,7 +15,6 @@ import { mensajeDeError } from '../../../core/http/api-error.util';
 import { Catalogo, CATALOGOS } from '../../../core/models/catalogo.model';
 import { CatalogoDialog, DatosCatalogoDialog } from './catalogo-dialog';
 
-/** Mantenimiento de los catálogos del formulario de registro (COORDINADOR). */
 @Component({
   selector: 'app-catalogos',
   imports: [
@@ -95,7 +94,6 @@ export class Catalogos {
       },
       error: (e) => {
         this.actualizando.set(null);
-        // Fuerza a la plantilla a volver al valor anterior del interruptor.
         this.items.update((l) => (l ? [...l] : l));
         this.snackBar.open(mensajeDeError(e), 'Cerrar', { duration: 5000 });
       },

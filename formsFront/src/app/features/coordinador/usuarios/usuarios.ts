@@ -19,7 +19,6 @@ import { NOMBRE_ROL } from '../../../layout/menu';
 import { confirmar } from '../../../shared/confirmar-dialog/confirmar-dialog';
 import { UsuarioDialog } from './usuario-dialog';
 
-/** Gestión de usuarios (COORDINADOR). */
 @Component({
   selector: 'app-usuarios',
   imports: [
@@ -123,7 +122,6 @@ export class Usuarios {
     }).subscribe((ok) => (ok ? ejecutar() : this.revertir()));
   }
 
-  /** Vuelve a pintar la tabla para que el interruptor recupere su valor real. */
   private revertir(): void {
     this.usuarios.update((l) => (l ? [...l] : l));
   }

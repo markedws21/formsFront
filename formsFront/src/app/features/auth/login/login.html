@@ -1,18 +1,40 @@
-<div class="fondo">
-  <mat-card class="tarjeta" appearance="outlined">
-    <mat-card-header>
-      <mat-card-title class="titulo">
-        <mat-icon>bolt</mat-icon> LuckyRQ
-      </mat-card-title>
-      <mat-card-subtitle>Gestión de requerimientos e incidencias</mat-card-subtitle>
-    </mat-card-header>
+<main class="pagina">
+  <section class="marca" aria-hidden="true">
+    <div class="logo">
+      <span class="insignia"><mat-icon>bolt</mat-icon></span>
+      <span>LuckyRQ</span>
+    </div>
+  </section>
 
-    <mat-card-content>
+  <section class="panel">
+    <div class="contenido">
+      <div class="logo logo-movil">
+        <span class="insignia"><mat-icon>bolt</mat-icon></span>
+        <span>LuckyRQ</span>
+      </div>
+
+      <h1>Bienvenido</h1>
+      <p class="subtitulo">Ingresa con tu cuenta para continuar.</p>
+
+      @if (motivo() === 'expirada' && !error()) {
+        <div class="aviso info" role="status">
+          <mat-icon>schedule</mat-icon>
+          <span>Tu sesión expiró. Vuelve a ingresar para continuar donde estabas.</span>
+        </div>
+      }
+
+      @if (error()) {
+        <div class="aviso error" role="alert">
+          <mat-icon>error_outline</mat-icon>
+          <span>{{ error() }}</span>
+        </div>
+      }
+
       <form [formGroup]="form" (ngSubmit)="ingresar()" novalidate>
         <mat-form-field appearance="outline">
           <mat-label>Correo electrónico</mat-label>
-          <input matInput type="email" formControlName="email" autocomplete="username" />
-          <mat-icon matPrefix>mail</mat-icon>
+          <mat-icon matPrefix>mail_outline</mat-icon>
+          <input matInput type="email" formControlName="email" autocomplete="username" autofocus />
           @if (form.controls.email.hasError('required')) {
             <mat-error>Ingresa tu correo.</mat-error>
           } @else if (form.controls.email.hasError('email')) {
@@ -22,13 +44,16 @@
 
         <mat-form-field appearance="outline">
           <mat-label>Contraseña</mat-label>
+          <mat-icon matPrefix>lock_outline</mat-icon>
           <input
             matInput
             [type]="verPassword() ? 'text' : 'password'"
             formControlName="password"
             autocomplete="current-password"
+            (keyup)="detectarMayusculas($event)"
+            (keydown)="detectarMayusculas($event)"
+            (blur)="mayusculas.set(false)"
           />
-          <mat-icon matPrefix>lock</mat-icon>
           <button
             mat-icon-button
             matSuffix
@@ -38,23 +63,28 @@
           >
             <mat-icon>{{ verPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
           </button>
+          @if (mayusculas()) {
+            <mat-hint class="mayus"><mat-icon inline>keyboard_capslock</mat-icon> Bloq Mayús está activado</mat-hint>
+          }
           @if (form.controls.password.hasError('required')) {
             <mat-error>Ingresa tu contraseña.</mat-error>
           }
         </mat-form-field>
 
-        @if (error()) {
-          <p class="error" role="alert">{{ error() }}</p>
-        }
-
-        <button mat-flat-button type="submit" [disabled]="enviando()">
-          @if (enviando()) {
-            <mat-spinner diameter="20" />
-          } @else {
-            Ingresar
+        <button mat-flat-button class="ingresar" type="submit" [disabled]="enviando()">
+          <span class="texto-boton">
+            @if (enviando()) {
+              <mat-spinner diameter="20" />
+              Ingresando…
+            } @else {
+              Ingresar
+            }
+          </span>
+          @if (!enviando()) {
+            <mat-icon iconPositionEnd>arrow_forward</mat-icon>
           }
         </button>
       </form>
-    </mat-card-content>
-  </mat-card>
-</div>
+    </div>
+  </section>
+</main>

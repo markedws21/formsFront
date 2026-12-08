@@ -1,8 +1,19 @@
 <div class="barra-acciones">
   <h1 class="page-title">Bandeja de requerimientos</h1>
   <span class="espaciador"></span>
-  <button mat-icon-button aria-label="Actualizar" (click)="cargar()"><mat-icon>refresh</mat-icon></button>
+  <button mat-icon-button aria-label="Actualizar" (click)="recargar()"><mat-icon>refresh</mat-icon></button>
 </div>
+
+<app-resumen-estados
+  [resumen]="resumen()?.porEstado ?? null"
+  [estados]="estados"
+  [total]="resumen()?.total ?? null"
+  [sinAsignar]="esCoordinador ? (resumen()?.sinAsignar ?? null) : null"
+  [seleccionado]="tarjetaActiva()"
+  (elegir)="filtrarEstado($event)"
+  (todos)="filtrarEstado(null)"
+  (elegirSinAsignar)="filtrarSinAsignar()"
+/>
 
 <form class="filtros" [formGroup]="filtros" (ngSubmit)="cargar()">
   <mat-form-field appearance="outline" subscriptSizing="dynamic">

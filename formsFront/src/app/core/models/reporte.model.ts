@@ -14,7 +14,6 @@ export interface Indicadores {
 }
 
 export interface FiltrosIndicadores {
-  /** yyyy-MM-dd */
   desde?: string | null;
   hasta?: string | null;
   paisId?: number | null;

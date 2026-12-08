@@ -17,7 +17,6 @@ export interface UsuarioRequest {
   nombres: string;
   apellidos: string;
   email: string;
-  /** Obligatoria al crear; vacía al editar = no cambia. Entre 8 y 72 caracteres. */
   password?: string | null;
   rol: Rol;
 }

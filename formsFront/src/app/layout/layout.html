@@ -1,58 +1,87 @@
-<mat-sidenav-container class="contenedor">
+<mat-sidenav-container class="contenedor" autosize>
   <mat-sidenav
     #sidenav
     class="sidenav"
+    [class.plegado]="plegado()"
     [mode]="esMovil() ? 'over' : 'side'"
     [opened]="!esMovil()"
   >
-    <div class="marca">
-      <mat-icon>bolt</mat-icon>
-      <span>LuckyRQ</span>
+    <div class="cabecera">
+      <div class="marca">
+        <span class="insignia"><mat-icon>bolt</mat-icon></span>
+        <span class="etiqueta">LuckyRQ</span>
+      </div>
+      @if (!esMovil()) {
+        <button
+          mat-icon-button
+          class="plegar"
+          [matTooltip]="plegado() ? 'Expandir menú' : 'Contraer menú'"
+          matTooltipPosition="right"
+          [attr.aria-label]="plegado() ? 'Expandir menú' : 'Contraer menú'"
+          [attr.aria-expanded]="!plegado()"
+          (click)="alternarMenu(sidenav)"
+        >
+          <mat-icon class="flecha">chevron_left</mat-icon>
+        </button>
+      }
     </div>
-    <mat-nav-list>
+
+    <nav class="navegacion" aria-label="Menú principal">
       @for (op of menu(); track op.ruta) {
         <a
-          mat-list-item
+          class="opcion"
           [routerLink]="op.ruta"
-          routerLinkActive
-          #activo="routerLinkActive"
-          [activated]="activo.isActive"
+          routerLinkActive="activa"
+          ariaCurrentWhenActive="page"
+          [matTooltip]="op.etiqueta"
+          [matTooltipDisabled]="!plegado()"
+          matTooltipPosition="right"
+          [attr.aria-label]="op.etiqueta"
           (click)="alNavegar(sidenav)"
         >
-          <mat-icon matListItemIcon>{{ op.icono }}</mat-icon>
-          <span matListItemTitle>{{ op.etiqueta }}</span>
+          <mat-icon>{{ op.icono }}</mat-icon>
+          <span class="etiqueta">{{ op.etiqueta }}</span>
         </a>
       }
-    </mat-nav-list>
+    </nav>
+
+    <div class="pie-menu">
+      <div
+        class="usuario"
+        [matTooltip]="(auth.usuario()?.nombreCompleto ?? '') + ' · ' + nombreRol()"
+        [matTooltipDisabled]="!plegado()"
+        matTooltipPosition="right"
+      >
+        <span class="avatar">{{ iniciales() }}</span>
+        <span class="datos etiqueta">
+          <strong>{{ auth.usuario()?.nombreCompleto }}</strong>
+          <small>{{ nombreRol() }}</small>
+        </span>
+      </div>
+      <button
+        type="button"
+        class="opcion salir"
+        [matTooltip]="'Cerrar sesión'"
+        [matTooltipDisabled]="!plegado()"
+        matTooltipPosition="right"
+        aria-label="Cerrar sesión"
+        (click)="salir()"
+      >
+        <mat-icon>logout</mat-icon>
+        <span class="etiqueta">Cerrar sesión</span>
+      </button>
+    </div>
   </mat-sidenav>
 
   <mat-sidenav-content>
     <mat-toolbar class="barra">
       @if (esMovil()) {
-        <button mat-icon-button aria-label="Abrir menú" (click)="sidenav.toggle()">
+        <button mat-icon-button aria-label="Abrir menú" (click)="alternarMenu(sidenav)">
           <mat-icon>menu</mat-icon>
         </button>
       }
       <span class="espacio"></span>
       <app-campana />
-      <button mat-button class="usuario" [matMenuTriggerFor]="menuUsuario">
-        <mat-icon>account_circle</mat-icon>
-        @if (!esMovil()) {
-          <span>{{ auth.usuario()?.nombreCompleto }}</span>
-        }
-      </button>
-      <mat-menu #menuUsuario="matMenu" xPosition="before">
-        <div class="perfil">
-          <strong>{{ auth.usuario()?.nombreCompleto }}</strong>
-          <span>{{ auth.usuario()?.email }}</span>
-          <span>{{ nombreRol() }}</span>
-        </div>
-        <mat-divider />
-        <button mat-menu-item (click)="salir()">
-          <mat-icon>logout</mat-icon>
-          <span>Cerrar sesión</span>
-        </button>
-      </mat-menu>
     </mat-toolbar>
 
     <main class="contenido">

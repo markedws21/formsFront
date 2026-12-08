@@ -5,6 +5,7 @@ import { environment } from '../../../environments/environment';
 import { paramsDe } from '../http/params.util';
 import {
   AsignacionRequest,
+  ResumenBandeja,
   CambioEstadoRequest,
   Comentario,
   FiltrosBandeja,
@@ -22,7 +23,6 @@ export class RequerimientoService {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/requerimientos`;
 
-  /** Registra un RQ o incidencia con sus adjuntos (multipart/form-data). */
   registrar(datos: NuevoRequerimiento, archivos: File[]): Observable<RequerimientoDetalle> {
     const form = new FormData();
     for (const [clave, valor] of Object.entries(datos)) form.append(clave, String(valor));
@@ -42,11 +42,14 @@ export class RequerimientoService {
     });
   }
 
-  /** Bandeja paginada (COORDINADOR y DESARROLLADOR). */
   bandeja(filtros: FiltrosBandeja, pagina: PaginaSolicitada): Observable<Pagina<RequerimientoResumen>> {
     return this.http.get<Pagina<RequerimientoResumen>>(this.url, {
       params: paramsDe({ ...filtros, ...pagina }),
     });
+  }
+
+  resumenBandeja(filtros: Omit<FiltrosBandeja, 'estado' | 'sinAsignar'>): Observable<ResumenBandeja> {
+    return this.http.get<ResumenBandeja>(`${this.url}/resumen`, { params: paramsDe(filtros) });
   }
 
   detalle(id: number): Observable<RequerimientoDetalle> {
@@ -67,7 +70,6 @@ export class RequerimientoService {
     return this.http.post(`${this.url}/${id}/adjuntos`, form);
   }
 
-  /** Descarga un adjunto; urlDescarga es relativa al servidor (p. ej. /api/requerimientos/1/adjuntos/1). */
   descargarAdjunto(urlDescarga: string): Observable<HttpResponse<Blob>> {
     const url = urlDescarga.startsWith('http') ? urlDescarga : `${environment.serverUrl}${urlDescarga}`;
     return this.http.get(url, { responseType: 'blob', observe: 'response' });

@@ -41,7 +41,6 @@ export interface RequerimientoResumen {
   fechaInicio: string | null;
   fechaFin: string | null;
   fechaRegistro: string;
-  /** Solo en PENDIENTE. */
   posicionCola: number | null;
   totalCola: number | null;
 }
@@ -97,7 +96,6 @@ export interface NuevoRequerimiento {
 export interface FiltrosMisRq {
   estado?: EstadoRq | null;
   tipo?: TipoRq | null;
-  /** yyyy-MM-dd */
   desde?: string | null;
   hasta?: string | null;
 }
@@ -115,7 +113,6 @@ export interface Pagina<T> {
   totalPaginas: number;
 }
 
-/** Transiciones permitidas por la API (las mismas que devuelve estadosSiguientes en el detalle). */
 export const TRANSICIONES: Record<EstadoRq, EstadoRq[]> = {
   PENDIENTE: ['EN_PROCESO', 'CANCELADO'],
   EN_PROCESO: ['VALIDACION', 'CANCELADO'],
@@ -134,16 +131,21 @@ export interface FiltrosBandeja {
   plataforma?: Plataforma | null;
   paisId?: number | null;
   responsableId?: number | null;
+  sinAsignar?: boolean | null;
   codigo?: string | null;
-  /** yyyy-MM-dd */
   desde?: string | null;
   hasta?: string | null;
+}
+
+export interface ResumenBandeja {
+  porEstado: Record<EstadoRq, number>;
+  total: number;
+  sinAsignar: number;
 }
 
 export interface PaginaSolicitada {
   page: number;
   size: number;
-  /** Por ejemplo "fechaRegistro,desc". */
   sort?: string;
 }
 
@@ -151,10 +153,8 @@ export interface AsignacionRequest {
   responsableId: number;
   prioridad: Prioridad;
   diasDesarrollo: number;
-  /** yyyy-MM-dd */
   fechaInicio: string;
   fechaFin: string;
-  /** Si se omite, el RQ conserva su estado. */
   estado?: EstadoRq | null;
   observacion?: string | null;
 }

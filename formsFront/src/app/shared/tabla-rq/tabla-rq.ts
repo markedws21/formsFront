@@ -16,7 +16,6 @@ import { Router } from '@angular/router';
 import { NOMBRE_TIPO, RequerimientoResumen } from '../../core/models/requerimiento.model';
 import { EstadoChip } from '../estado-chip/estado-chip';
 
-/** Tabla de RQ con orden y paginación en el cliente. Al hacer clic en una fila abre el detalle. */
 @Component({
   selector: 'app-tabla-rq',
   imports: [DatePipe, MatTableModule, MatSortModule, MatPaginatorModule, EstadoChip],
@@ -31,6 +30,7 @@ export class TablaRq implements AfterViewInit {
   readonly mostrarCola = input(false);
   readonly paginar = input(true);
   readonly mensajeVacio = input('No hay requerimientos para mostrar.');
+  readonly resaltadoId = input<number | null>(null);
 
   private readonly sort = viewChild(MatSort);
   private readonly paginator = viewChild(MatPaginator);
